@@ -54,6 +54,19 @@ npm run build
 
 Output: `dist/business-display/browser/`
 
+## Deploy on Vercel
+
+1. Import [Zamy97/business-display](https://github.com/Zamy97/business-display) in the Vercel dashboard
+2. Framework preset: Other (uses `vercel.json`)
+3. Create a **Blob** store for the project and copy `BLOB_READ_WRITE_TOKEN` into env
+4. Set `SUNSPIRE_PIN` (and optionally `SHOP_SESSION_SECRET`)
+5. Deploy
+
+After deploy:
+
+- Display: `https://YOUR-APP.vercel.app/sunspire`
+- Manage: `https://YOUR-APP.vercel.app/sunspire/manage`
+
 ## Raspberry Pi kiosk
 
 Point Chromium kiosk at the deployed URL ending in `/sunspire` (same idea as house-display). Full notes: [PI-SETUP.md](./PI-SETUP.md).
