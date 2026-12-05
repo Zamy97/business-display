@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0 0 6px;
+  color: var(--accent-2);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+}
+
+td {
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+td:first-child {
+  text-align: left;
+}
+
+.time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+tr.current td {
+  color: var(--gold) !important;
+  font-weight: 600;
+  font-size: 1.08em;
+  background: rgba(244, 208, 63, 0.14);
+  text-shadow: 0 0 8px rgba(244, 208, 63, 0.35);
+}
+
+tr.current td:first-child {
+  border-left: 3px solid var(--gold);
+}

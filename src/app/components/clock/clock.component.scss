@@ -1,0 +1,35 @@
+/* Example custom.css — clock open hero */
+.clock-panel {
+  width: var(--card-width);
+  margin-bottom: 4px;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.date {
+  color: var(--accent-2);
+  font-size: 1.55rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.time {
+  color: #fff;
+  font-weight: 700;
+  font-size: 3.6rem;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.secs {
+  font-size: 0.58em;
+  font-weight: 600;
+}

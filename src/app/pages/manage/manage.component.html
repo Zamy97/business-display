@@ -1,0 +1,100 @@
+<div class="page">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Business display</p>
+      <h1>{{ shop().name }}</h1>
+      <p class="sub">Change today’s deal image from your phone.</p>
+    </div>
+    <a class="ghost" [routerLink]="['/', shopId]">Open display</a>
+  </header>
+
+  @if (!unlocked()) {
+    <section class="card">
+      <h2>Enter PIN</h2>
+      <p class="hint">Staff PIN unlocks upload and shop setup.</p>
+      <form (ngSubmit)="login()" class="pin-row">
+        <input
+          type="password"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          name="pin"
+          [(ngModel)]="pin"
+          placeholder="PIN"
+          maxlength="12"
+        />
+        <button type="submit" [disabled]="busy() || !pin">Unlock</button>
+      </form>
+    </section>
+  } @else {
+    <section class="card">
+      <div class="row-between">
+        <h2>Upload deal</h2>
+        <button type="button" class="linkish" (click)="logout()">Lock</button>
+      </div>
+      <input type="text" name="caption" [(ngModel)]="caption" placeholder="Optional caption" />
+      <label class="upload">
+        <span>Choose photo or ChatGPT image</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFile($event)" />
+      </label>
+      <p class="hint">JPG, PNG, or WebP under 8MB. New uploads become the active deal.</p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Deal images</h2>
+        @if (shop().media.length > 1) {
+          <button type="button" class="linkish" (click)="activateAll()">Rotate all</button>
+        }
+      </div>
+      @if (!shop().media.length) {
+        <p class="hint">No deals yet. Upload the first December image.</p>
+      }
+      <div class="grid">
+        @for (item of shop().media; track item.id) {
+          <article class="thumb" [class.active]="item.active">
+            <img [src]="item.url" [alt]="item.caption || 'Deal'" />
+            <div class="thumb-actions">
+              @if (!item.active) {
+                <button type="button" (click)="activate(item)">Make active</button>
+              } @else {
+                <span class="badge">Active</span>
+              }
+              <button type="button" class="danger" (click)="remove(item)">Delete</button>
+            </div>
+            @if (item.caption) {
+              <p>{{ item.caption }}</p>
+            }
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <button type="button" class="linkish" (click)="showSetup = !showSetup">
+        {{ showSetup ? 'Hide shop setup' : 'Shop setup' }}
+      </button>
+      @if (showSetup) {
+        <div class="setup">
+          <label>Name <input [(ngModel)]="draft.name" name="name" /></label>
+          <label>Tagline <input [(ngModel)]="draft.tagline" name="tagline" /></label>
+          <label>OpenWeather API key <input [(ngModel)]="draft.openWeatherApiKey" name="owm" /></label>
+          <label>Latitude <input type="number" [(ngModel)]="draft.coords.lat" name="lat" /></label>
+          <label>Longitude <input type="number" [(ngModel)]="draft.coords.lon" name="lon" /></label>
+          <label>
+            Rotate seconds
+            <input type="number" min="0" max="120" [(ngModel)]="draft.rotateSeconds" name="rot" />
+          </label>
+          <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.worldClocks" name="mWorld" /> World clocks</label>
+          <button type="button" (click)="saveSetup()" [disabled]="busy()">Save setup</button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (message()) {
+    <p class="toast">{{ message() }}</p>
+  }
+</div>

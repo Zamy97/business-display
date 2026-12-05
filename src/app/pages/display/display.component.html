@@ -1,0 +1,38 @@
+<div class="stage">
+  <div class="mirror">
+    <app-weather-effects [effect]="weatherEffect()" />
+    <a class="manage-fab" [routerLink]="['/', shopId(), 'manage']" title="Manage deals">✎</a>
+
+    <aside class="col left">
+      @if (shop().modules.clock) {
+        <app-clock [timeFormat]="shop().timeFormat" />
+      }
+      @if (shop().modules.prayer) {
+        <app-prayer [config]="shop()" />
+      }
+      @if (shop().modules.worldClocks && shop().worldClocks.length) {
+        <app-world-clocks [clocks]="shop().worldClocks" [timeFormat]="shop().timeFormat" />
+      }
+      <div class="shop-meta">
+        <div class="shop-name">{{ shop().name }}</div>
+        @if (shop().tagline) {
+          <div class="shop-tag">{{ shop().tagline }}</div>
+        }
+      </div>
+    </aside>
+
+    <main class="col center">
+      <app-promo
+        [media]="shop().media"
+        [rotateSeconds]="shop().rotateSeconds"
+        [shopName]="shop().name"
+      />
+    </main>
+
+    <aside class="col right">
+      @if (shop().modules.weather) {
+        <app-weather [config]="shop()" />
+      }
+    </aside>
+  </div>
+</div>

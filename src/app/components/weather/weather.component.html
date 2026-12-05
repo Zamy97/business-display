@@ -1,0 +1,55 @@
+<section class="weather-stack">
+  @if (weather; as w) {
+    <section class="current">
+      <h2 class="section-title">Current Weather{{ w.city ? ' ' + w.city : '' }}</h2>
+      <div class="meta">
+        <span class="meta-item">
+          <img class="wi" [src]="extraIcon('wind')" alt="" />
+          {{ w.windSpeed }} {{ w.windDir }}
+        </span>
+        <span class="meta-item">
+          <img class="wi" [src]="extraIcon(w.sunLabel === 'sunset' ? 'sunset' : 'sunrise')" alt="" />
+          {{ w.sunTime }}
+        </span>
+      </div>
+      <div class="hero">
+        <img class="hero-icon" [src]="currentIcon(w.icon)" [alt]="w.description" />
+        <div class="hero-temps">
+          <div class="temp">{{ w.temp | number: '1.0-1' }}°{{ w.unitsLabel }}</div>
+          <div class="feels">Feels like {{ w.feelsLike }}°{{ w.unitsLabel }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="forecast">
+      <h2 class="section-title">Weather</h2>
+      @if (w.hourly.length) {
+        <div class="tiles">
+          @for (h of w.hourly; track h.time) {
+            <div class="tile">
+              <div class="label">{{ h.time }}</div>
+              <img class="forecast-icon" [src]="forecastIcon(h.icon)" [alt]="h.description" />
+              <div class="val">{{ h.temp }}°</div>
+            </div>
+          }
+        </div>
+      }
+      @if (w.daily.length) {
+        <div class="tiles daily">
+          @for (d of w.daily; track d.day) {
+            <div class="tile">
+              <div class="label">{{ d.day }}</div>
+              <img class="forecast-icon" [src]="forecastIcon(d.icon)" [alt]="d.description" />
+              <div class="range">H {{ d.high }}° / L {{ d.low }}°</div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="current">
+      <h2 class="section-title">Current Weather</h2>
+      <p class="muted">Add OpenWeather API key in Settings</p>
+    </section>
+  }
+</section>

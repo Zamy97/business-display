@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.cell {
+  width: 50%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  line-height: 1.2;
+}
+
+.flag {
+  border-radius: 2px;
+  object-fit: cover;
+  flex-shrink: 0;
+  width: 18px;
+  height: auto;
+}
+
+.time {
+  font-size: 0.95rem;
+  color: var(--accent);
+  line-height: 1.2;
+  font-weight: 500;
+}
