@@ -184,29 +184,17 @@ async function saveShop(shopId, config) {
   return next;
 }
 
-function parsePath(req) {
-  const fromUrl = String(req.url || '')
-    .split('?')[0]
-    .replace(/^\/api\/?/, '')
-    .split('/')
-    .filter(Boolean);
-  if (fromUrl.length) return fromUrl;
-
-  const raw = req.query.path ?? req.query.slug;
-  if (Array.isArray(raw)) return raw.map(String);
-  if (typeof raw === 'string' && raw.length) return raw.split('/').filter(Boolean);
-  return [];
+function firstQuery(value) {
+  if (Array.isArray(value)) return String(value[0] || '');
+  if (value == null) return '';
+  return String(value);
 }
 
 module.exports = async function handler(req, res) {
-  const parts = parsePath(req);
-  // Expect /api/shops/:shopId[/:action[/:fileId]]
-  if (String(parts[0] || '').toLowerCase() !== 'shops') {
-    return sendJson(res, 404, { error: 'Not found' });
-  }
-  const shopId = String(parts[1] || '').toLowerCase();
-  const action = parts[2] || '';
-  const fileId = parts[3] || '';
+  // Routed via vercel.json rewrites from /api/shops/:shopId/...
+  const shopId = firstQuery(req.query.shopId).toLowerCase();
+  const action = firstQuery(req.query.action);
+  const fileId = firstQuery(req.query.fileId);
 
   if (!shopId || !knownShop(shopId)) {
     return sendJson(res, 404, { error: 'Shop not found' });

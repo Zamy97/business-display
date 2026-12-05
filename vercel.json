@@ -2,5 +2,26 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/business-display/browser",
   "framework": null,
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/api/shops/:shopId/media/:fileId",
+      "destination": "/api/shop?shopId=:shopId&action=media&fileId=:fileId"
+    },
+    {
+      "source": "/api/shops/:shopId/media",
+      "destination": "/api/shop?shopId=:shopId&action=media"
+    },
+    {
+      "source": "/api/shops/:shopId/login",
+      "destination": "/api/shop?shopId=:shopId&action=login"
+    },
+    {
+      "source": "/api/shops/:shopId",
+      "destination": "/api/shop?shopId=:shopId"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }
