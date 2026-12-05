@@ -184,18 +184,29 @@ async function saveShop(shopId, config) {
   return next;
 }
 
-function parseSlug(req) {
-  const raw = req.query.slug;
+function parsePath(req) {
+  const fromUrl = String(req.url || '')
+    .split('?')[0]
+    .replace(/^\/api\/?/, '')
+    .split('/')
+    .filter(Boolean);
+  if (fromUrl.length) return fromUrl;
+
+  const raw = req.query.path ?? req.query.slug;
   if (Array.isArray(raw)) return raw.map(String);
   if (typeof raw === 'string' && raw.length) return raw.split('/').filter(Boolean);
   return [];
 }
 
 module.exports = async function handler(req, res) {
-  const parts = parseSlug(req);
-  const shopId = String(parts[0] || '').toLowerCase();
-  const action = parts[1] || '';
-  const fileId = parts[2] || '';
+  const parts = parsePath(req);
+  // Expect /api/shops/:shopId[/:action[/:fileId]]
+  if (String(parts[0] || '').toLowerCase() !== 'shops') {
+    return sendJson(res, 404, { error: 'Not found' });
+  }
+  const shopId = String(parts[1] || '').toLowerCase();
+  const action = parts[2] || '';
+  const fileId = parts[3] || '';
 
   if (!shopId || !knownShop(shopId)) {
     return sendJson(res, 404, { error: 'Shop not found' });
