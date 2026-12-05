@@ -26,11 +26,20 @@ const DEFAULT_SHOPS = {
       { title: 'Makkah', timezone: 'Asia/Riyadh', flag: 'sa' },
       { title: 'Dhaka', timezone: 'Asia/Dhaka', flag: 'bd' },
     ],
+    hours: [
+      { label: 'Mon–Fri', value: '6 AM – 7 PM' },
+      { label: 'Sat–Sun', value: '8 AM – 7 PM' },
+    ],
+    googleReviewUrl:
+      'https://www.google.com/maps/search/?api=1&query=Sunspire+Coffee+and+Bake+Shop+Center+Line+MI',
+    instagramHandle: '',
     modules: {
       clock: true,
       prayer: true,
       weather: true,
       worldClocks: true,
+      hours: true,
+      social: true,
     },
     media: [],
     rotateSeconds: 20,
@@ -204,6 +213,9 @@ async function getShop(shopId) {
     coords: { ...(base?.coords || {}), ...(saved.coords || {}) },
     modules: { ...(base?.modules || {}), ...(saved.modules || {}) },
     worldClocks: saved.worldClocks || base?.worldClocks || [],
+    hours: Array.isArray(saved.hours) ? saved.hours : base?.hours || [],
+    googleReviewUrl: saved.googleReviewUrl ?? base?.googleReviewUrl ?? '',
+    instagramHandle: saved.instagramHandle ?? base?.instagramHandle ?? '',
     media: Array.isArray(saved.media) ? saved.media : [],
   };
 }
@@ -309,6 +321,26 @@ module.exports = async function handler(req, res) {
           weatherEffects:
             patch.weatherEffects !== undefined ? !!patch.weatherEffects : shop.weatherEffects,
           worldClocks: Array.isArray(patch.worldClocks) ? patch.worldClocks : shop.worldClocks,
+          hours: Array.isArray(patch.hours)
+            ? patch.hours
+                .map((row) => ({
+                  label: String(row?.label || '').slice(0, 40),
+                  value: String(row?.value || '').slice(0, 40),
+                }))
+                .filter((row) => row.label || row.value)
+                .slice(0, 14)
+            : shop.hours,
+          googleReviewUrl:
+            patch.googleReviewUrl !== undefined
+              ? String(patch.googleReviewUrl || '').trim().slice(0, 500)
+              : shop.googleReviewUrl,
+          instagramHandle:
+            patch.instagramHandle !== undefined
+              ? String(patch.instagramHandle || '')
+                  .trim()
+                  .replace(/^@+/, '')
+                  .slice(0, 64)
+              : shop.instagramHandle,
           modules: { ...shop.modules, ...(patch.modules || {}) },
           rotateSeconds:
             patch.rotateSeconds !== undefined ? Number(patch.rotateSeconds) || 0 : shop.rotateSeconds,

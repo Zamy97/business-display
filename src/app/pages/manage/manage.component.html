@@ -134,6 +134,47 @@
         <div class="setup">
           <label>Name <input [(ngModel)]="draft.name" name="name" /></label>
           <label>Tagline <input [(ngModel)]="draft.tagline" name="tagline" /></label>
+          <label>Address <input [(ngModel)]="draft.address" name="address" /></label>
+          <label>Phone <input [(ngModel)]="draft.phone" name="phone" /></label>
+
+          <h3>Store hours</h3>
+          <p class="hint">Shown on the left side of the display.</p>
+          @for (row of draft.hours; track $index) {
+            <div class="hours-edit">
+              <input
+                [(ngModel)]="row.label"
+                [name]="'hoursLabel' + $index"
+                placeholder="Mon–Fri"
+              />
+              <input
+                [(ngModel)]="row.value"
+                [name]="'hoursValue' + $index"
+                placeholder="6 AM – 7 PM"
+              />
+              <button type="button" class="linkish" (click)="removeHoursRow($index)">Remove</button>
+            </div>
+          }
+          <button type="button" class="linkish" (click)="addHoursRow()">Add hours line</button>
+
+          <h3>Reviews &amp; social</h3>
+          <label>
+            Google review link
+            <input
+              [(ngModel)]="draft.googleReviewUrl"
+              name="googleReviewUrl"
+              placeholder="Paste Google review / Maps link"
+            />
+          </label>
+          <p class="hint">This becomes the QR code customers scan on the TV.</p>
+          <label>
+            Instagram
+            <input
+              [(ngModel)]="draft.instagramHandle"
+              name="instagramHandle"
+              placeholder="username (no @)"
+            />
+          </label>
+
           <label>OpenWeather API key <input [(ngModel)]="draft.openWeatherApiKey" name="owm" /></label>
           <label>Latitude <input type="number" [(ngModel)]="draft.coords.lat" name="lat" /></label>
           <label>Longitude <input type="number" [(ngModel)]="draft.coords.lon" name="lon" /></label>
@@ -141,6 +182,8 @@
           <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label>
           <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label>
           <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.worldClocks" name="mWorld" /> World clocks</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.hours" name="mHours" /> Hours</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Review QR &amp; Instagram</label>
           <button type="button" (click)="saveSetup()" [disabled]="busy()">Save setup</button>
         </div>
       }

@@ -64,7 +64,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.shops.getShopState(this.shopId).subscribe({
       next: (res) => {
         this.shop.set(res.shop);
-        this.draft = structuredClone(res.shop);
+        this.draft = this.normalizeDraft(res.shop);
         this.rotateSecondsDraft = res.shop.rotateSeconds ?? 20;
         this.syncScheduleDraft(res.shop.media || []);
         if (res.authed) this.unlocked.set(true);
@@ -211,6 +211,15 @@ export class ManageComponent implements OnInit, OnDestroy {
     return '';
   }
 
+  addHoursRow(): void {
+    if (!Array.isArray(this.draft.hours)) this.draft.hours = [];
+    this.draft.hours = [...this.draft.hours, { label: '', value: '' }];
+  }
+
+  removeHoursRow(index: number): void {
+    this.draft.hours = (this.draft.hours || []).filter((_, i) => i !== index);
+  }
+
   saveSetup(): void {
     const s = this.draft;
     this.savePatch({
@@ -225,8 +234,34 @@ export class ManageComponent implements OnInit, OnDestroy {
       prayerShowSunrise: s.prayerShowSunrise,
       rotateSeconds: s.rotateSeconds,
       coords: s.coords,
+      hours: (s.hours || [])
+        .map((row) => ({
+          label: String(row.label || '').trim(),
+          value: String(row.value || '').trim(),
+        }))
+        .filter((row) => row.label || row.value),
+      googleReviewUrl: String(s.googleReviewUrl || '').trim(),
+      instagramHandle: String(s.instagramHandle || '')
+        .trim()
+        .replace(/^@+/, ''),
       modules: s.modules,
     });
+  }
+
+  private normalizeDraft(shop: ShopConfig): ShopConfig {
+    const draft = structuredClone(shop);
+    draft.hours = Array.isArray(draft.hours) ? draft.hours : [];
+    draft.googleReviewUrl = draft.googleReviewUrl || '';
+    draft.instagramHandle = draft.instagramHandle || '';
+    draft.modules = {
+      clock: draft.modules?.clock !== false,
+      prayer: draft.modules?.prayer !== false,
+      weather: draft.modules?.weather !== false,
+      worldClocks: draft.modules?.worldClocks !== false,
+      hours: draft.modules?.hours !== false,
+      social: draft.modules?.social !== false,
+    };
+    return draft;
   }
 
   private syncScheduleDraft(media: DealMedia[]): void {
@@ -245,7 +280,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.shops.patchShop(this.shopId, patch).subscribe({
       next: (shop) => {
         this.shop.set(shop);
-        this.draft = structuredClone(shop);
+        this.draft = this.normalizeDraft(shop);
         this.rotateSecondsDraft = shop.rotateSeconds ?? 20;
         this.syncScheduleDraft(shop.media || []);
         this.unlocked.set(true);

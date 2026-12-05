@@ -7,6 +7,7 @@ import { WeatherComponent } from '../../components/weather/weather.component';
 import { WeatherEffectsComponent } from '../../components/weather-effects/weather-effects.component';
 import { WorldClocksComponent } from '../../components/world-clocks/world-clocks.component';
 import { PromoComponent } from '../../components/promo/promo.component';
+import { ShopInfoComponent } from '../../components/shop-info/shop-info.component';
 import { ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 import { WeatherService } from '../../core/services/weather.service';
@@ -22,6 +23,7 @@ import { WeatherService } from '../../core/services/weather.service';
     WeatherEffectsComponent,
     WorldClocksComponent,
     PromoComponent,
+    ShopInfoComponent,
   ],
   templateUrl: './display.component.html',
   styleUrl: './display.component.scss',

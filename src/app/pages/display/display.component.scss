@@ -70,20 +70,7 @@
 
 .shop-meta {
   margin-top: auto;
-  padding: 8px 4px;
-}
-
-.shop-name {
-  color: #f4d03f;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.shop-tag {
-  margin-top: 4px;
-  color: rgba(255, 247, 232, 0.7);
-  font-size: 0.85rem;
+  min-height: 0;
 }
 
 @media (max-width: 900px) {

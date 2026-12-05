@@ -234,10 +234,28 @@ input[type='datetime-local'] {
   font-size: 0.9rem;
 }
 
+.setup h3 {
+  margin: 16px 0 6px;
+  font-size: 1rem;
+  color: #f4d03f;
+}
+
 .setup .check {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.hours-edit {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.hours-edit input {
+  margin-bottom: 0;
 }
 
 .toast {

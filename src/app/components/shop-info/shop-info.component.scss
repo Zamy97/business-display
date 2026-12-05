@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.shop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(244, 208, 63, 0.08), rgba(20, 14, 10, 0.55));
+  border: 1px solid rgba(244, 208, 63, 0.22);
+}
+
+.shop-name {
+  color: #f4d03f;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.shop-tag,
+.shop-line,
+.dim,
+.hours-row,
+.qr-copy p,
+.ig p {
+  color: rgba(255, 247, 232, 0.72);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.shop-tag {
+  margin-top: 3px;
+}
+
+.shop-line {
+  margin-top: 4px;
+}
+
+.section-label {
+  color: #f4d03f;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.hours-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.hours-row span:last-child {
+  color: #fff7e8;
+  white-space: nowrap;
+}
+
+.social {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qr-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-block img {
+  width: 112px;
+  height: 112px;
+  border-radius: 10px;
+  background: #fff7e8;
+  flex: 0 0 auto;
+}
+
+.qr-copy p,
+.ig p {
+  margin: 0;
+}
+
+.ig-handle {
+  color: #fff7e8;
+  font-size: 1.05rem;
+  font-weight: 600;
+}

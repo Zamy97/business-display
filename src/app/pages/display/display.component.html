@@ -13,12 +13,18 @@
       @if (shop().modules.worldClocks && shop().worldClocks.length) {
         <app-world-clocks [clocks]="shop().worldClocks" [timeFormat]="shop().timeFormat" />
       }
-      <div class="shop-meta">
-        <div class="shop-name">{{ shop().name }}</div>
-        @if (shop().tagline) {
-          <div class="shop-tag">{{ shop().tagline }}</div>
-        }
-      </div>
+      <app-shop-info
+        class="shop-meta"
+        [name]="shop().name"
+        [tagline]="shop().tagline || ''"
+        [address]="shop().address || ''"
+        [phone]="shop().phone || ''"
+        [hours]="shop().hours || []"
+        [googleReviewUrl]="shop().googleReviewUrl || ''"
+        [instagramHandle]="shop().instagramHandle || ''"
+        [showHours]="shop().modules.hours !== false"
+        [showSocial]="shop().modules.social !== false"
+      />
     </aside>
 
     <main class="col center">

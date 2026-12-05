@@ -4,6 +4,11 @@ export type WorldClock = {
   flag?: string;
 };
 
+export type HoursLine = {
+  label: string;
+  value: string;
+};
+
 export type DealMedia = {
   id: string;
   url: string;
@@ -34,11 +39,19 @@ export type ShopConfig = {
   weatherMaxDailies: number;
   weatherEffects: boolean;
   worldClocks: WorldClock[];
+  /** Store hours shown on the kiosk (e.g. Mon–Fri / 6 AM – 7 PM). */
+  hours: HoursLine[];
+  /** Google review / Maps URL used for the on-screen QR code. */
+  googleReviewUrl: string;
+  /** Instagram username without @. */
+  instagramHandle: string;
   modules: {
     clock: boolean;
     prayer: boolean;
     weather: boolean;
     worldClocks: boolean;
+    hours: boolean;
+    social: boolean;
   };
   media: DealMedia[];
   /** Seconds between rotating active deal images. 0 = show first active only. */
@@ -67,11 +80,20 @@ export const SUNSPIRE_DEFAULTS: ShopConfig = {
     { title: 'Makkah', timezone: 'Asia/Riyadh', flag: 'sa' },
     { title: 'Dhaka', timezone: 'Asia/Dhaka', flag: 'bd' },
   ],
+  hours: [
+    { label: 'Mon–Fri', value: '6 AM – 7 PM' },
+    { label: 'Sat–Sun', value: '8 AM – 7 PM' },
+  ],
+  googleReviewUrl:
+    'https://www.google.com/maps/search/?api=1&query=Sunspire+Coffee+and+Bake+Shop+Center+Line+MI',
+  instagramHandle: '',
   modules: {
     clock: true,
     prayer: true,
     weather: true,
     worldClocks: true,
+    hours: true,
+    social: true,
   },
   media: [],
   rotateSeconds: 20,

@@ -1,0 +1,49 @@
+<section class="shop-info">
+  <div class="identity">
+    <div class="shop-name">{{ name }}</div>
+    @if (tagline) {
+      <div class="shop-tag">{{ tagline }}</div>
+    }
+    @if (phone) {
+      <div class="shop-line">{{ phone }}</div>
+    }
+    @if (address) {
+      <div class="shop-line dim">{{ address }}</div>
+    }
+  </div>
+
+  @if (hasHours) {
+    <div class="hours">
+      <div class="section-label">Hours</div>
+      @for (row of hours; track row.label + row.value) {
+        @if (row.label || row.value) {
+          <div class="hours-row">
+            <span>{{ row.label }}</span>
+            <span>{{ row.value }}</span>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (hasSocial) {
+    <div class="social">
+      @if (reviewQrSrc) {
+        <div class="qr-block">
+          <img [src]="reviewQrSrc" alt="Google review QR code" width="112" height="112" />
+          <div class="qr-copy">
+            <div class="section-label">Google review</div>
+            <p>Scan to leave a review</p>
+          </div>
+        </div>
+      }
+      @if (cleanHandle) {
+        <div class="ig">
+          <div class="section-label">Instagram</div>
+          <div class="ig-handle">{{ '@' + cleanHandle }}</div>
+          <p class="dim">Follow us</p>
+        </div>
+      }
+    </div>
+  }
+</section>
