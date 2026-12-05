@@ -129,8 +129,12 @@ function readBody(req) {
   });
 }
 
+function blobConfigured() {
+  return Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+}
+
 async function readConfigBlob(shopId) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  if (!blobConfigured()) return null;
   const path = configPath(shopId);
   const listed = await list({ prefix: path, limit: 5 });
   const hit = listed.blobs.find((b) => b.pathname === path);
@@ -141,8 +145,8 @@ async function readConfigBlob(shopId) {
 }
 
 async function writeConfigBlob(shopId, config) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    throw new Error('BLOB_READ_WRITE_TOKEN is not set');
+  if (!blobConfigured()) {
+    throw new Error('Blob store is not connected (missing BLOB_STORE_ID)');
   }
   const body = JSON.stringify(config);
   const path = configPath(shopId);
@@ -276,8 +280,8 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 405, { error: 'Method not allowed' });
       }
       if (!isAuthed(req, shopId)) return sendJson(res, 401, { error: 'PIN login required' });
-      if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        return sendJson(res, 500, { error: 'BLOB_READ_WRITE_TOKEN is not set on the server' });
+      if (!blobConfigured()) {
+        return sendJson(res, 500, { error: 'Blob store is not connected on the server' });
       }
       const raw = await readBody(req);
       let payload = {};
@@ -335,7 +339,7 @@ module.exports = async function handler(req, res) {
       const shop = await getShop(shopId);
       const target = (shop.media || []).find((m) => m.id === fileId);
       if (!target) return sendJson(res, 404, { error: 'Media not found' });
-      if (process.env.BLOB_READ_WRITE_TOKEN) {
+      if (blobConfigured()) {
         try {
           await del(target.url);
         } catch {
