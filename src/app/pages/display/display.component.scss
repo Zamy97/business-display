@@ -59,6 +59,12 @@
   justify-content: flex-start;
 }
 
+.col.left > :not(.shop-meta) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .col.center {
   min-height: 0;
 }
@@ -70,7 +76,10 @@
 
 .shop-meta {
   margin-top: auto;
-  min-height: 0;
+  flex: 0 0 auto;
+  min-height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 @media (max-width: 900px) {

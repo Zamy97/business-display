@@ -32,7 +32,7 @@ export class ShopInfoComponent {
   get reviewQrSrc(): string {
     const url = String(this.googleReviewUrl || '').trim();
     if (!url) return '';
-    return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=10&color=0b0907&bgcolor=fff7e8&data=${encodeURIComponent(url)}`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=144x144&margin=8&color=0b0907&bgcolor=fff7e8&data=${encodeURIComponent(url)}`;
   }
 
   get hasHours(): boolean {
