@@ -10,6 +10,10 @@ export type DealMedia = {
   caption?: string;
   active: boolean;
   createdAt: string;
+  /** ISO datetime — deal is hidden before this time. Empty = no start limit. */
+  startsAt?: string;
+  /** ISO datetime — deal is hidden after this time. Empty = no end limit. */
+  endsAt?: string;
 };
 
 export type ShopConfig = {

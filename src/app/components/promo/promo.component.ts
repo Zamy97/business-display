@@ -1,6 +1,18 @@
 import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { DealMedia } from '../../core/models/shop-config';
 
+function isLiveNow(item: DealMedia, nowMs: number): boolean {
+  if (item.startsAt) {
+    const start = Date.parse(item.startsAt);
+    if (!Number.isNaN(start) && nowMs < start) return false;
+  }
+  if (item.endsAt) {
+    const end = Date.parse(item.endsAt);
+    if (!Number.isNaN(end) && nowMs > end) return false;
+  }
+  return true;
+}
+
 @Component({
   selector: 'app-promo',
   standalone: true,
@@ -28,27 +40,64 @@ export class PromoComponent implements OnChanges, OnDestroy {
 
   current: DealMedia | null = null;
   private index = 0;
-  private timer?: number;
+  private rotateTimer?: number;
+  private scheduleTimer?: number;
+  private pool: DealMedia[] = [];
 
   ngOnChanges(): void {
     this.resetRotation();
   }
 
   ngOnDestroy(): void {
-    if (this.timer) window.clearInterval(this.timer);
+    this.clearTimers();
+  }
+
+  private clearTimers(): void {
+    if (this.rotateTimer) window.clearInterval(this.rotateTimer);
+    if (this.scheduleTimer) window.clearInterval(this.scheduleTimer);
+    this.rotateTimer = undefined;
+    this.scheduleTimer = undefined;
+  }
+
+  private livePool(nowMs = Date.now()): DealMedia[] {
+    const withUrl = (this.media || []).filter((m) => m.url && isLiveNow(m, nowMs));
+    const active = withUrl.filter((m) => m.active);
+    return active.length ? active : withUrl;
   }
 
   private resetRotation(): void {
-    if (this.timer) window.clearInterval(this.timer);
-    const active = (this.media || []).filter((m) => m.active && m.url);
-    const pool = active.length ? active : (this.media || []).filter((m) => m.url);
+    this.clearTimers();
+    this.pool = this.livePool();
     this.index = 0;
-    this.current = pool[0] || null;
-    if (pool.length > 1 && this.rotateSeconds > 0) {
-      this.timer = window.setInterval(() => {
-        this.index = (this.index + 1) % pool.length;
-        this.current = pool[this.index];
+    this.current = this.pool[0] || null;
+
+    if (this.pool.length > 1 && this.rotateSeconds > 0) {
+      this.rotateTimer = window.setInterval(() => {
+        this.index = (this.index + 1) % this.pool.length;
+        this.current = this.pool[this.index];
       }, Math.max(5, this.rotateSeconds) * 1000);
     }
+
+    // Re-evaluate start/end windows so deals flip on without waiting for a full reload.
+    this.scheduleTimer = window.setInterval(() => {
+      const next = this.livePool();
+      const same =
+        next.length === this.pool.length && next.every((item, i) => item.id === this.pool[i]?.id);
+      if (!same) {
+        this.pool = next;
+        this.index = 0;
+        this.current = this.pool[0] || null;
+        if (this.rotateTimer) {
+          window.clearInterval(this.rotateTimer);
+          this.rotateTimer = undefined;
+        }
+        if (this.pool.length > 1 && this.rotateSeconds > 0) {
+          this.rotateTimer = window.setInterval(() => {
+            this.index = (this.index + 1) % this.pool.length;
+            this.current = this.pool[this.index];
+          }, Math.max(5, this.rotateSeconds) * 1000);
+        }
+      }
+    }, 15000);
   }
 }

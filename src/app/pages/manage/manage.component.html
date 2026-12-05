@@ -32,11 +32,41 @@
         <button type="button" class="linkish" (click)="logout()">Lock</button>
       </div>
       <input type="text" name="caption" [(ngModel)]="caption" placeholder="Optional caption" />
+      <div class="timing-grid">
+        <label>
+          Show from
+          <input type="datetime-local" name="uploadStart" [(ngModel)]="uploadStartsAt" />
+        </label>
+        <label>
+          Show until
+          <input type="datetime-local" name="uploadEnd" [(ngModel)]="uploadEndsAt" />
+        </label>
+      </div>
+      <p class="hint">Leave times blank to show whenever this deal is active.</p>
       <label class="upload">
         <span>Choose photo or ChatGPT image</span>
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFile($event)" />
       </label>
       <p class="hint">JPG, PNG, or WebP under 8MB. New uploads become the active deal.</p>
+    </section>
+
+    <section class="card">
+      <h2>Rotation</h2>
+      <p class="hint">When multiple deals are active, how long each stays on screen.</p>
+      <div class="rotate-row">
+        <label>
+          Seconds per image
+          <input
+            type="number"
+            min="0"
+            max="600"
+            name="rotateSeconds"
+            [(ngModel)]="rotateSecondsDraft"
+          />
+        </label>
+        <button type="button" (click)="saveRotation()" [disabled]="busy()">Save timing</button>
+      </div>
+      <p class="hint">Use 0 to keep the first active deal only (no rotate).</p>
     </section>
 
     <section class="card">
@@ -47,7 +77,7 @@
         }
       </div>
       @if (!shop().media.length) {
-        <p class="hint">No deals yet. Upload the first December image.</p>
+        <p class="hint">No deals yet. Upload the first image.</p>
       }
       <div class="grid">
         @for (item of shop().media; track item.id) {
@@ -59,11 +89,38 @@
               } @else {
                 <span class="badge">Active</span>
               }
+              @if (scheduleStatus(item); as status) {
+                <span class="badge muted">{{ status }}</span>
+              }
               <button type="button" class="danger" (click)="remove(item)">Delete</button>
             </div>
             @if (item.caption) {
               <p>{{ item.caption }}</p>
             }
+            <div class="schedule">
+              <label>
+                From
+                <input
+                  type="datetime-local"
+                  [name]="'start-' + item.id"
+                  [(ngModel)]="scheduleDraft[item.id].startsAt"
+                />
+              </label>
+              <label>
+                Until
+                <input
+                  type="datetime-local"
+                  [name]="'end-' + item.id"
+                  [(ngModel)]="scheduleDraft[item.id].endsAt"
+                />
+              </label>
+              <div class="schedule-actions">
+                <button type="button" (click)="saveSchedule(item)" [disabled]="busy()">Save times</button>
+                <button type="button" class="linkish" (click)="clearSchedule(item)" [disabled]="busy()">
+                  Clear
+                </button>
+              </div>
+            </div>
           </article>
         }
       </div>
@@ -80,10 +137,6 @@
           <label>OpenWeather API key <input [(ngModel)]="draft.openWeatherApiKey" name="owm" /></label>
           <label>Latitude <input type="number" [(ngModel)]="draft.coords.lat" name="lat" /></label>
           <label>Longitude <input type="number" [(ngModel)]="draft.coords.lon" name="lon" /></label>
-          <label>
-            Rotate seconds
-            <input type="number" min="0" max="120" [(ngModel)]="draft.rotateSeconds" name="rot" />
-          </label>
           <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label>
           <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label>
           <label class="check"><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label>

@@ -222,14 +222,28 @@ async function streamPrivateBlob(res, pathname) {
   return undefined;
 }
 
+function normalizeScheduleIso(value) {
+  if (value == null || value === '') return undefined;
+  const ms = Date.parse(String(value));
+  if (Number.isNaN(ms)) return undefined;
+  return new Date(ms).toISOString();
+}
+
 function sanitizeMediaForStorage(shopId, media) {
-  return (Array.isArray(media) ? media : []).map((item) => ({
-    id: item.id,
-    pathname: item.pathname || mediaPath(shopId, item.id),
-    caption: item.caption ? String(item.caption).slice(0, 120) : '',
-    active: !!item.active,
-    createdAt: item.createdAt || new Date().toISOString(),
-  }));
+  return (Array.isArray(media) ? media : []).map((item) => {
+    const startsAt = normalizeScheduleIso(item.startsAt);
+    const endsAt = normalizeScheduleIso(item.endsAt);
+    const next = {
+      id: item.id,
+      pathname: item.pathname || mediaPath(shopId, item.id),
+      caption: item.caption ? String(item.caption).slice(0, 120) : '',
+      active: !!item.active,
+      createdAt: item.createdAt || new Date().toISOString(),
+    };
+    if (startsAt) next.startsAt = startsAt;
+    if (endsAt) next.endsAt = endsAt;
+    return next;
+  });
 }
 
 async function saveShop(shopId, config) {
@@ -345,7 +359,7 @@ module.exports = async function handler(req, res) {
       } catch {
         return sendJson(res, 400, { error: 'Invalid JSON' });
       }
-      const { filename, contentType, dataBase64, caption, activate } = payload;
+      const { filename, contentType, dataBase64, caption, activate, startsAt, endsAt } = payload;
       if (!filename || !dataBase64) {
         return sendJson(res, 400, { error: 'filename and dataBase64 are required' });
       }
@@ -375,12 +389,16 @@ module.exports = async function handler(req, res) {
       const media = (shop.media || []).map((item) =>
         makeActive ? { ...item, active: false } : item
       );
+      const scheduledStart = normalizeScheduleIso(startsAt);
+      const scheduledEnd = normalizeScheduleIso(endsAt);
       media.unshift({
         id,
         pathname,
         caption: caption ? String(caption).slice(0, 120) : '',
         active: makeActive || media.every((m) => !m.active),
         createdAt: new Date().toISOString(),
+        ...(scheduledStart ? { startsAt: scheduledStart } : {}),
+        ...(scheduledEnd ? { endsAt: scheduledEnd } : {}),
       });
       const saved = withProxyMediaUrls(shopId, await saveShop(shopId, { ...shop, media }));
       return sendJson(res, 200, { shop: saved, media: saved.media[0] });

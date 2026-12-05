@@ -5,6 +5,23 @@ import { Subscription } from 'rxjs';
 import { DealMedia, ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 
+function toLocalInput(iso?: string): string {
+  if (!iso) return '';
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return '';
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function fromLocalInput(value: string): string | undefined {
+  const trimmed = (value || '').trim();
+  if (!trimmed) return undefined;
+  const ms = Date.parse(trimmed);
+  if (Number.isNaN(ms)) return undefined;
+  return new Date(ms).toISOString();
+}
+
 @Component({
   selector: 'app-manage',
   standalone: true,
@@ -24,8 +41,13 @@ export class ManageComponent implements OnInit, OnDestroy {
   busy = signal(false);
   message = signal('');
   caption = '';
+  uploadStartsAt = '';
+  uploadEndsAt = '';
+  rotateSecondsDraft = 20;
   showSetup = false;
   draft = structuredClone(SUNSPIRE_DEFAULTS);
+  /** Local datetime-local values keyed by media id */
+  scheduleDraft: Record<string, { startsAt: string; endsAt: string }> = {};
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -43,6 +65,8 @@ export class ManageComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.shop.set(res.shop);
         this.draft = structuredClone(res.shop);
+        this.rotateSecondsDraft = res.shop.rotateSeconds ?? 20;
+        this.syncScheduleDraft(res.shop.media || []);
         if (res.authed) this.unlocked.set(true);
       },
       error: () => this.message.set('Could not load shop'),
@@ -82,20 +106,30 @@ export class ManageComponent implements OnInit, OnDestroy {
     if (!file) return;
     this.busy.set(true);
     this.message.set('Uploading…');
-    this.shops.uploadMedia(this.shopId, file, { caption: this.caption, activate: true }).subscribe({
-      next: (shop) => {
-        this.shop.set(shop);
-        this.caption = '';
-        this.busy.set(false);
-        this.message.set('Deal image is live');
-        input.value = '';
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.message.set(err?.error?.error || 'Upload failed');
-        input.value = '';
-      },
-    });
+    this.shops
+      .uploadMedia(this.shopId, file, {
+        caption: this.caption,
+        activate: true,
+        startsAt: fromLocalInput(this.uploadStartsAt),
+        endsAt: fromLocalInput(this.uploadEndsAt),
+      })
+      .subscribe({
+        next: (shop) => {
+          this.shop.set(shop);
+          this.syncScheduleDraft(shop.media || []);
+          this.caption = '';
+          this.uploadStartsAt = '';
+          this.uploadEndsAt = '';
+          this.busy.set(false);
+          this.message.set('Deal image is live');
+          input.value = '';
+        },
+        error: (err) => {
+          this.busy.set(false);
+          this.message.set(err?.error?.error || 'Upload failed');
+          input.value = '';
+        },
+      });
   }
 
   activate(item: DealMedia): void {
@@ -114,6 +148,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.shops.deleteMedia(this.shopId, item.id).subscribe({
       next: (shop) => {
         this.shop.set(shop);
+        this.syncScheduleDraft(shop.media || []);
         this.busy.set(false);
         this.message.set('Deleted');
       },
@@ -122,6 +157,58 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.message.set(err?.error?.error || 'Delete failed');
       },
     });
+  }
+
+  saveRotation(): void {
+    const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
+    this.rotateSecondsDraft = seconds;
+    this.savePatch({ rotateSeconds: seconds });
+  }
+
+  saveSchedule(item: DealMedia): void {
+    const draft = this.scheduleDraft[item.id] || { startsAt: '', endsAt: '' };
+    const startsAt = fromLocalInput(draft.startsAt);
+    const endsAt = fromLocalInput(draft.endsAt);
+    if (startsAt && endsAt && Date.parse(startsAt) > Date.parse(endsAt)) {
+      this.message.set('End time must be after start time');
+      return;
+    }
+    const media = this.shop().media.map((m) => {
+      if (m.id !== item.id) return m;
+      const next: DealMedia = { ...m };
+      if (startsAt) next.startsAt = startsAt;
+      else delete next.startsAt;
+      if (endsAt) next.endsAt = endsAt;
+      else delete next.endsAt;
+      return next;
+    });
+    this.savePatch({ media });
+  }
+
+  clearSchedule(item: DealMedia): void {
+    this.scheduleDraft[item.id] = { startsAt: '', endsAt: '' };
+    const media = this.shop().media.map((m) => {
+      if (m.id !== item.id) return m;
+      const next: DealMedia = { ...m };
+      delete next.startsAt;
+      delete next.endsAt;
+      return next;
+    });
+    this.savePatch({ media });
+  }
+
+  scheduleStatus(item: DealMedia): string {
+    const now = Date.now();
+    if (item.startsAt) {
+      const start = Date.parse(item.startsAt);
+      if (!Number.isNaN(start) && now < start) return 'Upcoming';
+    }
+    if (item.endsAt) {
+      const end = Date.parse(item.endsAt);
+      if (!Number.isNaN(end) && now > end) return 'Ended';
+    }
+    if (item.startsAt || item.endsAt) return 'Scheduled';
+    return '';
   }
 
   saveSetup(): void {
@@ -142,12 +229,25 @@ export class ManageComponent implements OnInit, OnDestroy {
     });
   }
 
+  private syncScheduleDraft(media: DealMedia[]): void {
+    const next: Record<string, { startsAt: string; endsAt: string }> = {};
+    for (const item of media) {
+      next[item.id] = {
+        startsAt: toLocalInput(item.startsAt),
+        endsAt: toLocalInput(item.endsAt),
+      };
+    }
+    this.scheduleDraft = next;
+  }
+
   private savePatch(patch: Partial<ShopConfig>): void {
     this.busy.set(true);
     this.shops.patchShop(this.shopId, patch).subscribe({
       next: (shop) => {
         this.shop.set(shop);
         this.draft = structuredClone(shop);
+        this.rotateSecondsDraft = shop.rotateSeconds ?? 20;
+        this.syncScheduleDraft(shop.media || []);
         this.unlocked.set(true);
         this.busy.set(false);
         this.message.set('Saved');

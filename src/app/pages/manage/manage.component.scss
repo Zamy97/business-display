@@ -77,7 +77,8 @@ button,
 
 input[type='text'],
 input[type='password'],
-input[type='number'] {
+input[type='number'],
+input[type='datetime-local'] {
   width: 100%;
   box-sizing: border-box;
   border-radius: 12px;
@@ -87,6 +88,57 @@ input[type='number'] {
   padding: 12px 14px;
   font: inherit;
   margin-bottom: 10px;
+  color-scheme: dark;
+}
+
+.timing-grid,
+.schedule {
+  display: grid;
+  gap: 8px;
+}
+
+.timing-grid label,
+.schedule label {
+  display: block;
+  font-size: 0.85rem;
+  color: rgba(255, 247, 232, 0.78);
+}
+
+.rotate-row {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+}
+
+.rotate-row label {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.rotate-row input {
+  margin-bottom: 0;
+}
+
+.schedule {
+  padding: 0 8px 10px;
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.schedule-actions button {
+  font-size: 0.78rem;
+  padding: 8px 10px;
+}
+
+.badge.muted {
+  background: rgba(255, 247, 232, 0.16);
+  color: #fff7e8;
 }
 
 .upload {

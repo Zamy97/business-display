@@ -41,7 +41,7 @@ export class ShopService {
   uploadMedia(
     shopId: string,
     file: File,
-    opts: { caption?: string; activate?: boolean } = {}
+    opts: { caption?: string; activate?: boolean; startsAt?: string; endsAt?: string } = {}
   ): Observable<ShopConfig> {
     return new Observable((subscriber) => {
       const reader = new FileReader();
@@ -56,6 +56,8 @@ export class ShopService {
             dataBase64,
             caption: opts.caption || '',
             activate: opts.activate !== false,
+            startsAt: opts.startsAt || undefined,
+            endsAt: opts.endsAt || undefined,
           })
           .subscribe({
             next: (res) => {
