@@ -1,5 +1,8 @@
 const crypto = require('crypto');
-const { list, put, del } = require('@vercel/blob');
+const { Readable } = require('stream');
+const { list, put, del, get } = require('@vercel/blob');
+
+const BLOB_ACCESS = 'private';
 
 const DEFAULT_SHOPS = {
   sunspire: {
@@ -133,15 +136,36 @@ function blobConfigured() {
   return Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
 }
 
+function mediaPath(shopId, fileId) {
+  return `${mediaPrefix(shopId)}${fileId}`;
+}
+
+function mediaProxyUrl(shopId, fileId) {
+  return `/api/shops/${shopId}/media/${encodeURIComponent(fileId)}`;
+}
+
+function withProxyMediaUrls(shopId, shop) {
+  const media = (shop.media || []).map((item) => ({
+    ...item,
+    url: mediaProxyUrl(shopId, item.id),
+  }));
+  return { ...shop, media };
+}
+
 async function readConfigBlob(shopId) {
   if (!blobConfigured()) return null;
   const path = configPath(shopId);
-  const listed = await list({ prefix: path, limit: 5 });
-  const hit = listed.blobs.find((b) => b.pathname === path);
-  if (!hit) return null;
-  const res = await fetch(hit.url, { cache: 'no-store' });
-  if (!res.ok) return null;
-  return res.json();
+  try {
+    const result = await get(path, { access: BLOB_ACCESS });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const chunks = [];
+    for await (const chunk of Readable.fromWeb(result.stream)) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    return null;
+  }
 }
 
 async function writeConfigBlob(shopId, config) {
@@ -151,7 +175,7 @@ async function writeConfigBlob(shopId, config) {
   const body = JSON.stringify(config);
   const path = configPath(shopId);
   const options = {
-    access: 'public',
+    access: BLOB_ACCESS,
     contentType: 'application/json',
     addRandomSuffix: false,
     allowOverwrite: true,
@@ -159,9 +183,11 @@ async function writeConfigBlob(shopId, config) {
   try {
     return await put(path, body, options);
   } catch {
-    const listed = await list({ prefix: path, limit: 5 });
-    const hit = listed.blobs.find((b) => b.pathname === path);
-    if (hit?.url) await del(hit.url);
+    try {
+      await del(path);
+    } catch {
+      // continue
+    }
     return put(path, body, options);
   }
 }
@@ -182,8 +208,37 @@ async function getShop(shopId) {
   };
 }
 
+async function streamPrivateBlob(res, pathname) {
+  const result = await get(pathname, { access: BLOB_ACCESS });
+  if (!result || result.statusCode !== 200 || !result.stream) {
+    return sendJson(res, 404, { error: 'File not found' });
+  }
+  res.statusCode = 200;
+  res.setHeader('Content-Type', result.blob?.contentType || 'application/octet-stream');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, max-age=300');
+  if (result.blob?.etag) res.setHeader('ETag', result.blob.etag);
+  Readable.fromWeb(result.stream).pipe(res);
+  return undefined;
+}
+
+function sanitizeMediaForStorage(shopId, media) {
+  return (Array.isArray(media) ? media : []).map((item) => ({
+    id: item.id,
+    pathname: item.pathname || mediaPath(shopId, item.id),
+    caption: item.caption ? String(item.caption).slice(0, 120) : '',
+    active: !!item.active,
+    createdAt: item.createdAt || new Date().toISOString(),
+  }));
+}
+
 async function saveShop(shopId, config) {
-  const next = { ...config, id: shopId, updatedAt: new Date().toISOString() };
+  const next = {
+    ...config,
+    id: shopId,
+    media: sanitizeMediaForStorage(shopId, config.media),
+    updatedAt: new Date().toISOString(),
+  };
   await writeConfigBlob(shopId, next);
   return next;
 }
@@ -207,7 +262,7 @@ module.exports = async function handler(req, res) {
   try {
     if (!action) {
       if (req.method === 'GET') {
-        const shop = await getShop(shopId);
+        const shop = withProxyMediaUrls(shopId, await getShop(shopId));
         return sendJson(res, 200, { shop, authed: isAuthed(req, shopId) });
       }
       if (req.method === 'PATCH') {
@@ -245,7 +300,7 @@ module.exports = async function handler(req, res) {
             patch.rotateSeconds !== undefined ? Number(patch.rotateSeconds) || 0 : shop.rotateSeconds,
           media: Array.isArray(patch.media) ? patch.media : shop.media,
         };
-        const saved = await saveShop(shopId, next);
+        const saved = withProxyMediaUrls(shopId, await saveShop(shopId, next));
         return sendJson(res, 200, { shop: saved });
       }
       res.setHeader('Allow', 'GET, PATCH');
@@ -309,8 +364,9 @@ module.exports = async function handler(req, res) {
       if (buffer.length > 8 * 1024 * 1024) {
         return sendJson(res, 400, { error: 'Image must be under 8MB' });
       }
-      const blob = await put(`${mediaPrefix(shopId)}${id}`, buffer, {
-        access: 'public',
+      const pathname = mediaPath(shopId, id);
+      await put(pathname, buffer, {
+        access: BLOB_ACCESS,
         contentType: type,
         addRandomSuffix: false,
       });
@@ -321,18 +377,24 @@ module.exports = async function handler(req, res) {
       );
       media.unshift({
         id,
-        url: blob.url,
+        pathname,
         caption: caption ? String(caption).slice(0, 120) : '',
         active: makeActive || media.every((m) => !m.active),
         createdAt: new Date().toISOString(),
       });
-      const saved = await saveShop(shopId, { ...shop, media });
+      const saved = withProxyMediaUrls(shopId, await saveShop(shopId, { ...shop, media }));
       return sendJson(res, 200, { shop: saved, media: saved.media[0] });
     }
 
     if (action === 'media' && fileId) {
+      if (req.method === 'GET') {
+        const shop = await getShop(shopId);
+        const target = (shop.media || []).find((m) => m.id === fileId);
+        if (!target) return sendJson(res, 404, { error: 'Media not found' });
+        return streamPrivateBlob(res, target.pathname || mediaPath(shopId, fileId));
+      }
       if (req.method !== 'DELETE') {
-        res.setHeader('Allow', 'DELETE');
+        res.setHeader('Allow', 'GET, DELETE');
         return sendJson(res, 405, { error: 'Method not allowed' });
       }
       if (!isAuthed(req, shopId)) return sendJson(res, 401, { error: 'PIN login required' });
@@ -341,20 +403,16 @@ module.exports = async function handler(req, res) {
       if (!target) return sendJson(res, 404, { error: 'Media not found' });
       if (blobConfigured()) {
         try {
-          await del(target.url);
+          await del(target.pathname || mediaPath(shopId, fileId));
         } catch {
-          try {
-            await del(`${mediaPrefix(shopId)}${fileId}`);
-          } catch {
-            // continue
-          }
+          // continue
         }
       }
       let media = (shop.media || []).filter((m) => m.id !== fileId);
       if (media.length && !media.some((m) => m.active)) {
         media = media.map((m, i) => ({ ...m, active: i === 0 }));
       }
-      const saved = await saveShop(shopId, { ...shop, media });
+      const saved = withProxyMediaUrls(shopId, await saveShop(shopId, { ...shop, media }));
       return sendJson(res, 200, { shop: saved });
     }
 
