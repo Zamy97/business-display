@@ -83,6 +83,8 @@
   height: 1.4em;
   object-fit: contain;
   flex: 0 0 auto;
+  /* Meta glyphs were drawn for dark TVs; keep them crisp on cream */
+  filter: drop-shadow(0 0 0.5px rgba(63, 42, 22, 0.35));
 }
 
 .hero {
@@ -97,6 +99,17 @@
   width: 132px;
   height: 132px;
   object-fit: contain;
+  padding: 8px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 252, 245, 0.95) 0%,
+    rgba(255, 236, 208, 0.72) 55%,
+    rgba(243, 230, 207, 0.2) 78%,
+    transparent 82%
+  );
+  filter: contrast(1.12) saturate(1.08) drop-shadow(0 2px 6px rgba(63, 42, 22, 0.22));
 }
 
 .hero-temps {
@@ -198,8 +211,18 @@
   width: 44px;
   height: 44px;
   display: block;
-  margin: 2px auto;
+  margin: 4px auto;
   object-fit: contain;
+  padding: 5px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 245, 0.95) 0%,
+    rgba(255, 236, 208, 0.65) 62%,
+    transparent 78%
+  );
+  filter: contrast(1.1) saturate(1.06) drop-shadow(0 1px 3px rgba(63, 42, 22, 0.2));
 }
 
 .label {
