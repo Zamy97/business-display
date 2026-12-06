@@ -13,7 +13,7 @@ import {
 } from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 
-type ManageTab = 'deals' | 'shop' | 'screen';
+type ManageTab = 'deals' | 'settings';
 type SchedulePreset = 'now' | 'today' | 'weekend' | 'custom';
 
 function toLocalInput(iso?: string): string {
@@ -369,31 +369,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.draft.hours = (this.draft.hours || []).filter((_, i) => i !== index);
   }
 
-  saveShopInfo(andReturn = true): void {
-    const s = this.draft;
-    this.savePatch(
-      {
-        name: String(s.name || '').trim(),
-        tagline: String(s.tagline || '').trim(),
-        address: String(s.address || '').trim(),
-        phone: String(s.phone || '').trim(),
-        hours: (s.hours || [])
-          .map((row) => ({
-            label: String(row.label || '').trim().slice(0, 40),
-            value: String(row.value || '').trim().slice(0, 40),
-          }))
-          .filter((row) => row.label || row.value),
-        googleReviewUrl: String(s.googleReviewUrl || '').trim(),
-        instagramHandle: String(s.instagramHandle || '')
-          .trim()
-          .replace(/^@+/, ''),
-      },
-      'Shop info saved',
-      andReturn
-    );
-  }
-
-  saveScreen(andReturn = true): void {
+  saveSettings(andReturn = true): void {
     const s = this.draft;
     const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
     this.rotateSecondsDraft = seconds;
@@ -410,6 +386,20 @@ export class ManageComponent implements OnInit, OnDestroy {
     };
     this.savePatch(
       {
+        name: String(s.name || '').trim(),
+        tagline: String(s.tagline || '').trim(),
+        address: String(s.address || '').trim(),
+        phone: String(s.phone || '').trim(),
+        hours: (s.hours || [])
+          .map((row) => ({
+            label: String(row.label || '').trim().slice(0, 40),
+            value: String(row.value || '').trim().slice(0, 40),
+          }))
+          .filter((row) => row.label || row.value),
+        googleReviewUrl: String(s.googleReviewUrl || '').trim(),
+        instagramHandle: String(s.instagramHandle || '')
+          .trim()
+          .replace(/^@+/, ''),
         openWeatherApiKey: String(s.openWeatherApiKey || '').trim(),
         weatherUnits: s.weatherUnits === 'metric' ? 'metric' : 'imperial',
         weatherEffects: !!s.weatherEffects,
@@ -423,7 +413,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         rotateSeconds: seconds,
         modules: s.modules,
       },
-      'Screen settings saved',
+      'Settings saved',
       andReturn
     );
   }

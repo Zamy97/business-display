@@ -41,10 +41,9 @@
       </form>
     </section>
   } @else {
-    <nav class="tabs" aria-label="Manage sections">
+    <nav class="tabs two" aria-label="Manage sections">
       <button type="button" [class.active]="tab === 'deals'" (click)="setTab('deals')">Deals</button>
-      <button type="button" [class.active]="tab === 'shop'" (click)="setTab('shop')">Shop</button>
-      <button type="button" [class.active]="tab === 'screen'" (click)="setTab('screen')">Screen</button>
+      <button type="button" [class.active]="tab === 'settings'" (click)="setTab('settings')">Settings</button>
     </nav>
 
     <div class="workspace" [attr.data-tab]="tab">
@@ -187,45 +186,58 @@
         </section>
       }
 
-      @if (tab === 'shop') {
-        <div class="settings-grid">
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>Business details</h2>
-                <p class="hint">Shown on the left side of the TV.</p>
-              </div>
-            </div>
-            <label class="field">
-              <span class="label">Shop name</span>
-              <input class="control" type="text" [(ngModel)]="draft.name" name="name" />
-            </label>
-            <label class="field">
-              <span class="label">Tagline</span>
-              <input class="control" type="text" [(ngModel)]="draft.tagline" name="tagline" />
-            </label>
-            <label class="field">
-              <span class="label">Address</span>
-              <input class="control" type="text" [(ngModel)]="draft.address" name="address" />
-            </label>
-            <label class="field">
-              <span class="label">Phone</span>
-              <input class="control" type="tel" [(ngModel)]="draft.phone" name="phone" />
-            </label>
-          </section>
+      @if (tab === 'settings') {
+        <div class="settings-page">
+          <div class="settings-grid">
+            <section class="card">
+              <h2>Shop</h2>
+              <label class="field">
+                <span class="label">Name</span>
+                <input class="control" type="text" [(ngModel)]="draft.name" name="name" />
+              </label>
+              <label class="field">
+                <span class="label">Tagline</span>
+                <input class="control" type="text" [(ngModel)]="draft.tagline" name="tagline" />
+              </label>
+              <label class="field">
+                <span class="label">Address</span>
+                <input class="control" type="text" [(ngModel)]="draft.address" name="address" />
+              </label>
+              <label class="field">
+                <span class="label">Phone</span>
+                <input class="control" type="tel" [(ngModel)]="draft.phone" name="phone" />
+              </label>
+              <label class="field">
+                <span class="label">Google review link</span>
+                <input
+                  class="control"
+                  type="url"
+                  [(ngModel)]="draft.googleReviewUrl"
+                  name="googleReviewUrl"
+                  placeholder="Paste from Google Business"
+                />
+              </label>
+              <label class="field">
+                <span class="label">Instagram</span>
+                <div class="prefix-input">
+                  <span class="prefix">&#64;</span>
+                  <input
+                    class="control"
+                    type="text"
+                    [(ngModel)]="draft.instagramHandle"
+                    name="instagramHandle"
+                    placeholder="yourshop"
+                    autocomplete="off"
+                  />
+                </div>
+              </label>
+            </section>
 
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>Store hours</h2>
-                <p class="hint">Example: Mon–Fri · 6 AM – 7 PM</p>
-              </div>
-            </div>
-            <div class="hours-list">
-              @for (row of draft.hours; track $index) {
-                <div class="hours-edit">
-                  <label class="field compact">
-                    <span class="label">Days</span>
+            <section class="card">
+              <h2>Hours</h2>
+              <div class="hours-list">
+                @for (row of draft.hours; track $index) {
+                  <div class="hours-edit">
                     <input
                       class="control"
                       type="text"
@@ -233,9 +245,6 @@
                       [name]="'hoursLabel' + $index"
                       placeholder="Mon–Fri"
                     />
-                  </label>
-                  <label class="field compact">
-                    <span class="label">Open hours</span>
                     <input
                       class="control"
                       type="text"
@@ -243,209 +252,144 @@
                       [name]="'hoursValue' + $index"
                       placeholder="6 AM – 7 PM"
                     />
-                  </label>
-                  <button
-                    type="button"
-                    class="btn ghost icon"
-                    (click)="removeHoursRow($index)"
-                    aria-label="Remove hours line"
-                  >
-                    Remove
-                  </button>
-                </div>
-              }
-            </div>
-            <button type="button" class="btn ghost sm" (click)="addHoursRow()">+ Add hours line</button>
-          </section>
-
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>Reviews &amp; Instagram</h2>
-                <p class="hint">QR + handle on the TV.</p>
+                    <button
+                      type="button"
+                      class="btn ghost icon"
+                      (click)="removeHoursRow($index)"
+                      aria-label="Remove hours line"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                }
               </div>
-            </div>
-            <label class="field">
-              <span class="label">Google review link</span>
-              <input
-                class="control"
-                type="url"
-                [(ngModel)]="draft.googleReviewUrl"
-                name="googleReviewUrl"
-                placeholder="Paste the link from Google Business"
-              />
-            </label>
-            <label class="field">
-              <span class="label">Instagram username</span>
-              <div class="prefix-input">
-                <span class="prefix">&#64;</span>
+              <button type="button" class="btn ghost sm" (click)="addHoursRow()">+ Add hours</button>
+            </section>
+
+            <section class="card">
+              <h2>TV layout</h2>
+              <label class="field">
+                <span class="label">Size</span>
+                <select class="control" name="displayScale" [(ngModel)]="draft.displayScale">
+                  @for (opt of scaleOptions; track opt.value) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </label>
+              <label class="field">
+                <span class="label">Layout</span>
+                <select class="control" name="orientation" [(ngModel)]="draft.orientation">
+                  @for (opt of orientationOptions; track opt.value) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </label>
+              <label class="field">
+                <span class="label">Clock</span>
+                <select class="control" name="timeFormat" [(ngModel)]="draft.timeFormat">
+                  <option [ngValue]="12">12-hour</option>
+                  <option [ngValue]="24">24-hour</option>
+                </select>
+              </label>
+              <div class="toggles compact">
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label
+                >
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label
+                >
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label
+                >
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.modules.worldClocks" name="mWorld" /> World clocks</label
+                >
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.modules.hours" name="mHours" /> Hours</label
+                >
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Reviews / IG</label
+                >
+                <label class="toggle"
+                  ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> Weather FX</label
+                >
+              </div>
+            </section>
+
+            <section class="card">
+              <h2>Prayer &amp; weather</h2>
+              <div class="coords">
+                <label class="field">
+                  <span class="label">Method</span>
+                  <select class="control" name="prayerMethod" [(ngModel)]="draft.prayerMethod">
+                    <option value="ISNA">ISNA</option>
+                    <option value="MWL">MWL</option>
+                    <option value="Egypt">Egypt</option>
+                    <option value="Makkah">Makkah</option>
+                    <option value="Karachi">Karachi</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Asr</span>
+                  <select class="control" name="asr" [(ngModel)]="draft.asr">
+                    <option value="Hanafi">Hanafi</option>
+                    <option value="Standard">Standard</option>
+                  </select>
+                </label>
+              </div>
+              <div class="coords">
+                <label class="field">
+                  <span class="label">Lat</span>
+                  <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lat" name="lat" />
+                </label>
+                <label class="field">
+                  <span class="label">Lon</span>
+                  <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lon" name="lon" />
+                </label>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" [(ngModel)]="draft.prayerShowSunrise" name="sunrise" />
+                Show Sunrise
+              </label>
+              <label class="field">
+                <span class="label">OpenWeather key</span>
                 <input
                   class="control"
                   type="text"
-                  [(ngModel)]="draft.instagramHandle"
-                  name="instagramHandle"
-                  placeholder="yourshop"
+                  [(ngModel)]="draft.openWeatherApiKey"
+                  name="owm"
                   autocomplete="off"
                 />
+              </label>
+              <div class="coords">
+                <label class="field">
+                  <span class="label">Units</span>
+                  <select class="control" name="weatherUnits" [(ngModel)]="draft.weatherUnits">
+                    <option value="imperial">°F</option>
+                    <option value="metric">°C</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Deal rotate (sec)</span>
+                  <input
+                    class="control"
+                    type="number"
+                    min="0"
+                    max="600"
+                    name="rotateSeconds"
+                    [(ngModel)]="rotateSecondsDraft"
+                  />
+                </label>
               </div>
-            </label>
-          </section>
-
-          <div class="save-row settings-save three">
-            <button type="button" class="btn ghost wide" (click)="reloadDisplay()">Reload display</button>
-            <button type="button" class="btn ghost wide" (click)="saveShopInfo(false)" [disabled]="busy()">
-              Save
-            </button>
-            <button type="button" class="btn primary wide" (click)="saveShopInfo(true)" [disabled]="busy()">
-              Save &amp; return
-            </button>
+            </section>
           </div>
-        </div>
-      }
-
-      @if (tab === 'screen') {
-        <div class="settings-grid screen-grid">
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>Display</h2>
-                <p class="hint">Size and layout for the TV.</p>
-              </div>
-            </div>
-            <label class="field">
-              <span class="label">Display size</span>
-              <select class="control" name="displayScale" [(ngModel)]="draft.displayScale">
-                @for (opt of scaleOptions; track opt.value) {
-                  <option [ngValue]="opt.value">{{ opt.label }}</option>
-                }
-              </select>
-            </label>
-            <label class="field">
-              <span class="label">Screen layout</span>
-              <select class="control" name="orientation" [(ngModel)]="draft.orientation">
-                @for (opt of orientationOptions; track opt.value) {
-                  <option [ngValue]="opt.value">{{ opt.label }}</option>
-                }
-              </select>
-            </label>
-            <label class="field">
-              <span class="label">Clock format</span>
-              <select class="control" name="timeFormat" [(ngModel)]="draft.timeFormat">
-                <option [ngValue]="12">12-hour</option>
-                <option [ngValue]="24">24-hour</option>
-              </select>
-            </label>
-          </section>
-
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>Prayer times</h2>
-                <p class="hint">Method and location for the salah table.</p>
-              </div>
-            </div>
-            <div class="coords">
-              <label class="field">
-                <span class="label">Method</span>
-                <select class="control" name="prayerMethod" [(ngModel)]="draft.prayerMethod">
-                  <option value="ISNA">ISNA</option>
-                  <option value="MWL">MWL</option>
-                  <option value="Egypt">Egypt</option>
-                  <option value="Makkah">Makkah</option>
-                  <option value="Karachi">Karachi</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="label">Asr</span>
-                <select class="control" name="asr" [(ngModel)]="draft.asr">
-                  <option value="Hanafi">Hanafi</option>
-                  <option value="Standard">Standard</option>
-                </select>
-              </label>
-            </div>
-            <div class="coords">
-              <label class="field">
-                <span class="label">Latitude</span>
-                <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lat" name="lat" />
-              </label>
-              <label class="field">
-                <span class="label">Longitude</span>
-                <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lon" name="lon" />
-              </label>
-            </div>
-            <label class="toggle">
-              <input type="checkbox" [(ngModel)]="draft.prayerShowSunrise" name="sunrise" />
-              Show Sunrise
-            </label>
-          </section>
-
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>What’s on the TV</h2>
-                <p class="hint">Turn sections on or off.</p>
-              </div>
-            </div>
-            <div class="toggles">
-              <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label>
-              <label class="toggle"
-                ><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label
-              >
-              <label class="toggle"
-                ><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label
-              >
-              <label class="toggle"
-                ><input type="checkbox" [(ngModel)]="draft.modules.worldClocks" name="mWorld" /> World clocks</label
-              >
-              <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.hours" name="mHours" /> Hours</label>
-              <label class="toggle"
-                ><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Review QR &amp;
-                Instagram</label
-              >
-              <label class="toggle"
-                ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> Weather effects</label
-              >
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="section-head tight">
-              <div>
-                <h2>Advanced</h2>
-                <p class="hint">Rotation and weather key.</p>
-              </div>
-            </div>
-            <label class="field">
-              <span class="label">Seconds per deal image</span>
-              <input
-                class="control narrow"
-                type="number"
-                min="0"
-                max="600"
-                name="rotateSeconds"
-                [(ngModel)]="rotateSecondsDraft"
-              />
-            </label>
-            <p class="tip">Use 0 to keep only the first active deal on screen.</p>
-            <label class="field">
-              <span class="label">OpenWeather API key</span>
-              <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
-            </label>
-            <label class="field">
-              <span class="label">Units</span>
-              <select class="control" name="weatherUnits" [(ngModel)]="draft.weatherUnits">
-                <option value="imperial">°F / mph</option>
-                <option value="metric">°C / m/s</option>
-              </select>
-            </label>
-          </section>
 
           <div class="save-row settings-save three">
             <button type="button" class="btn ghost wide" (click)="reloadDisplay()">Reload display</button>
-            <button type="button" class="btn ghost wide" (click)="saveScreen(false)" [disabled]="busy()">
+            <button type="button" class="btn ghost wide" (click)="saveSettings(false)" [disabled]="busy()">
               Save
             </button>
-            <button type="button" class="btn primary wide" (click)="saveScreen(true)" [disabled]="busy()">
+            <button type="button" class="btn primary wide" (click)="saveSettings(true)" [disabled]="busy()">
               Save &amp; return
             </button>
           </div>

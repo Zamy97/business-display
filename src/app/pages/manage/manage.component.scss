@@ -91,6 +91,10 @@ h2 {
   border: 1px solid rgba(255, 247, 232, 0.08);
 }
 
+.tabs.two {
+  grid-template-columns: 1fr 1fr;
+}
+
 .tabs button {
   appearance: none;
   border: 0;
@@ -457,9 +461,28 @@ select.control {
   border-radius: 14px;
 }
 
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .settings-grid {
   display: grid;
   gap: 12px;
+}
+
+.settings-grid h2 {
+  margin: 0 0 12px;
+}
+
+.toggles.compact {
+  margin-top: 4px;
+}
+
+.toggles.compact .toggle {
+  margin-bottom: 0;
+  padding: 10px 11px;
 }
 
 .hours-list {
@@ -602,7 +625,8 @@ select.control {
     align-items: end;
   }
 
-  .toggles {
+  .toggles,
+  .toggles.compact {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -613,10 +637,6 @@ select.control {
 
   .settings-grid {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .settings-save {
-    grid-column: 1 / -1;
   }
 
   .save-row.three {
@@ -639,6 +659,69 @@ select.control {
   .deal-caption {
     flex: 1 1 auto;
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 980px) {
+  :host {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .page.unlocked {
+    height: 100dvh;
+    max-width: 1100px;
+    padding-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .workspace[data-tab='deals'] {
+    overflow: auto;
+  }
+
+  .settings-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .settings-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .settings-grid .card {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .settings-save {
+    flex: 0 0 auto;
+  }
+
+  .field {
+    margin-bottom: 10px;
+  }
+
+  .control {
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+
+  .top-copy .sub {
+    display: none;
   }
 }
 
