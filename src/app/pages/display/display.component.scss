@@ -14,7 +14,7 @@
 }
 
 .mirror {
-  --display-scale: 1.25;
+  --display-scale: 1.4;
   --side-width: 260px;
   position: relative;
   display: grid;
@@ -25,6 +25,8 @@
   background: #0b0907;
   overflow: hidden;
   zoom: var(--display-scale);
+  width: calc(100vw / var(--display-scale));
+  max-width: none;
   height: calc(100dvh / var(--display-scale));
   max-height: calc(100dvh / var(--display-scale));
 }
@@ -118,9 +120,6 @@ app-weather-effects {
 
 /* ── Vertical (tall / portrait) — same as house-display ── */
 .mirror[data-orientation='vertical'] {
-  --display-scale: 1.15;
-  width: calc(100vw / var(--display-scale));
-  max-width: none;
   grid-template-rows: min-content minmax(0, 1fr);
 }
 
@@ -150,9 +149,9 @@ app-weather-effects {
   overflow: auto;
 }
 
-/* Desktop forced vertical preview frame */
+/* Desktop forced vertical preview frame (?layout=vertical from manage) */
 .mirror--preview[data-orientation='vertical'] {
-  --display-scale: 1;
+  --display-scale: 1 !important;
   zoom: 1;
   width: min(430px, calc(100vw - 28px));
   height: min(calc(100dvh - 28px), calc(min(430px, 100vw - 28px) * 16 / 9));
@@ -224,9 +223,6 @@ app-weather-effects {
 
 /* ── Horizontal (wide) — deal center, sides on top row ── */
 .mirror[data-orientation='horizontal'] {
-  --display-scale: 1.2;
-  width: calc(100vw / var(--display-scale));
-  max-width: none;
   padding: 10px 16px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

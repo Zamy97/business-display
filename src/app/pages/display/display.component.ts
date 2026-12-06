@@ -8,7 +8,7 @@ import { WeatherEffectsComponent } from '../../components/weather-effects/weathe
 import { WorldClocksComponent } from '../../components/world-clocks/world-clocks.component';
 import { PromoComponent } from '../../components/promo/promo.component';
 import { ShopInfoComponent } from '../../components/shop-info/shop-info.component';
-import { ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop-config';
+import { ShopConfig, SUNSPIRE_DEFAULTS, snapDisplayScale } from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 import { WeatherService } from '../../core/services/weather.service';
 
@@ -37,14 +37,30 @@ export class DisplayComponent implements OnInit, OnDestroy {
 
   readonly shopId = signal('sunspire');
   readonly shop = signal<ShopConfig>(structuredClone(SUNSPIRE_DEFAULTS));
+  /** Phone preview from manage (?layout=vertical) — not the same as shop orientation. */
   readonly forcePortrait = signal(false);
   private readonly screenOrientation = signal<ViewOrientation>(this.readScreenOrientation());
   private sub?: Subscription;
 
-  /** Same idea as house-display: forced query, else screen shape. */
+  /**
+   * Query force wins for preview; else shop Settings orientation;
+   * auto follows screen shape (same idea as house-display).
+   */
   readonly viewOrientation = computed<ViewOrientation>(() => {
     if (this.forcePortrait()) return 'vertical';
+    const choice = this.shop().orientation || 'auto';
+    if (choice === 'horizontal' || choice === 'vertical') return choice;
     return this.screenOrientation();
+  });
+
+  /** Overall zoom from manage Screen → Display size; capped on wide layout like house-display. */
+  readonly effectiveScale = computed(() => {
+    const wanted = snapDisplayScale(this.shop().displayScale ?? 1.4);
+    if (this.forcePortrait()) return 1;
+    if (this.viewOrientation() === 'horizontal') {
+      return Math.min(wanted, 1.2);
+    }
+    return wanted;
   });
 
   readonly weatherEffect = computed(() => {

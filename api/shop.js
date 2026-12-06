@@ -33,6 +33,8 @@ const DEFAULT_SHOPS = {
     googleReviewUrl:
       'https://www.google.com/maps/search/?api=1&query=Sunspire+Coffee+and+Bake+Shop+Center+Line+MI',
     instagramHandle: '',
+    orientation: 'auto',
+    displayScale: 1.4,
     modules: {
       clock: true,
       prayer: true,
@@ -46,6 +48,22 @@ const DEFAULT_SHOPS = {
     updatedAt: new Date(0).toISOString(),
   },
 };
+
+const DISPLAY_SCALE_OPTIONS = [1.0, 1.2, 1.4, 1.6, 1.8];
+
+function snapDisplayScale(value) {
+  const n = Number(value);
+  if (DISPLAY_SCALE_OPTIONS.includes(n)) return n;
+  if (!Number.isFinite(n)) return 1.4;
+  return DISPLAY_SCALE_OPTIONS.reduce((best, cur) =>
+    Math.abs(cur - n) < Math.abs(best - n) ? cur : best
+  );
+}
+
+function normalizeOrientation(value) {
+  if (value === 'vertical' || value === 'horizontal' || value === 'auto') return value;
+  return 'auto';
+}
 
 function configPath(shopId) {
   return `shops/${shopId}/config.json`;
@@ -216,6 +234,8 @@ async function getShop(shopId) {
     hours: Array.isArray(saved.hours) ? saved.hours : base?.hours || [],
     googleReviewUrl: saved.googleReviewUrl ?? base?.googleReviewUrl ?? '',
     instagramHandle: saved.instagramHandle ?? base?.instagramHandle ?? '',
+    orientation: normalizeOrientation(saved.orientation ?? base?.orientation),
+    displayScale: snapDisplayScale(saved.displayScale ?? base?.displayScale ?? 1.4),
     media: Array.isArray(saved.media) ? saved.media : [],
   };
 }
@@ -342,6 +362,14 @@ module.exports = async function handler(req, res) {
                   .slice(0, 64)
               : shop.instagramHandle,
           modules: { ...shop.modules, ...(patch.modules || {}) },
+          orientation:
+            patch.orientation !== undefined
+              ? normalizeOrientation(patch.orientation)
+              : normalizeOrientation(shop.orientation),
+          displayScale:
+            patch.displayScale !== undefined
+              ? snapDisplayScale(patch.displayScale)
+              : snapDisplayScale(shop.displayScale ?? 1.4),
           rotateSeconds:
             patch.rotateSeconds !== undefined ? Number(patch.rotateSeconds) || 0 : shop.rotateSeconds,
           media: Array.isArray(patch.media) ? patch.media : shop.media,

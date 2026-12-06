@@ -19,9 +19,10 @@ Default staff PIN (override with `SUNSPIRE_PIN` on Vercel): **2468**
 ## Features
 
 - Fullscreen mirror-style display (horizontal or vertical)
+- **Display size** — Compact → Extra large (same steps as house-display); **Screen layout** auto / vertical / horizontal
 - **Deal hero** — active promo image from Vercel Blob; kiosk polls ~every 30s
 - Clock, prayer times, weather + FX, world clocks, hours / Instagram / Google review QR
-- **Manage** (`/sunspire/manage`) — PIN login, upload/activate deals, edit captions, shop setup, Instagram-story composer
+- **Manage** (`/sunspire/manage`) — PIN login, upload/activate deals, edit captions, shop setup, Screen size/layout, Instagram-story composer
 - Shop config stored on the server (private Blob + `/api/shop`), not in the Pi browser
 
 ## What staff do

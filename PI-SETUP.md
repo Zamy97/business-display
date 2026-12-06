@@ -242,9 +242,10 @@ Config is **not** saved on the Pi. Staff use the manage page.
 
 1. On a phone, open [business-display-six.vercel.app/sunspire/manage](https://business-display-six.vercel.app/sunspire/manage).
 2. Enter the PIN (**2468** unless you set `SUNSPIRE_PIN` on Vercel).
-3. **Shop setup** — name, hours, address, Instagram, Google review link, OpenWeather key + lat/lon for Center Line (or the shop).
-4. **Deals** — upload a JPG/PNG/WebP, set caption, activate. Optional Instagram-story composer for phone posts.
-5. The kiosk picks up new deals and shop edits within about **30 seconds**. No Pi reboot needed for content changes.
+3. **Shop setup** — name, hours, address, Instagram, Google review link.
+4. **Screen** — Display size (Compact → Extra large), Screen layout (Auto / Vertical / Horizontal), module toggles, OpenWeather key + lat/lon.
+5. **Deals** — upload a JPG/PNG/WebP, set caption, activate. Optional Instagram-story composer for phone posts.
+6. The kiosk picks up new deals and screen/shop edits within about **30 seconds**. No Pi reboot needed for content or size changes.
 
 After a **code deploy** to Vercel, restart Chromium on the Pi (or reboot) so it loads the new app bundle.
 

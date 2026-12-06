@@ -2,7 +2,15 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { DealMedia, ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop-config';
+import {
+  DISPLAY_SCALE_OPTIONS,
+  DealMedia,
+  ORIENTATION_OPTIONS,
+  ShopConfig,
+  SUNSPIRE_DEFAULTS,
+  normalizeOrientation,
+  snapDisplayScale,
+} from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 
 type ManageTab = 'deals' | 'shop' | 'screen';
@@ -88,6 +96,8 @@ export class ManageComponent implements OnInit, OnDestroy {
   tab: ManageTab = 'deals';
   expandedDealId = '';
   showAdvanced = false;
+  readonly scaleOptions = DISPLAY_SCALE_OPTIONS;
+  readonly orientationOptions = ORIENTATION_OPTIONS;
   draft = structuredClone(SUNSPIRE_DEFAULTS);
   editDraft: Record<string, { caption: string; startsAt: string; endsAt: string; preset: SchedulePreset }> =
     {};
@@ -403,14 +413,22 @@ export class ManageComponent implements OnInit, OnDestroy {
     const s = this.draft;
     const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
     this.rotateSecondsDraft = seconds;
+    const displayScale = snapDisplayScale(s.displayScale);
+    const orientation = normalizeOrientation(s.orientation);
+    this.draft.displayScale = displayScale;
+    this.draft.orientation = orientation;
     this.savePatch(
       {
         openWeatherApiKey: s.openWeatherApiKey,
         weatherUnits: s.weatherUnits,
+        weatherEffects: !!s.weatherEffects,
         prayerMethod: s.prayerMethod,
         asr: s.asr,
         prayerShowSunrise: s.prayerShowSunrise,
         coords: s.coords,
+        timeFormat: s.timeFormat === 24 ? 24 : 12,
+        orientation,
+        displayScale,
         rotateSeconds: seconds,
         modules: s.modules,
       },
@@ -465,6 +483,10 @@ export class ManageComponent implements OnInit, OnDestroy {
     draft.hours = Array.isArray(draft.hours) ? draft.hours : [];
     draft.googleReviewUrl = draft.googleReviewUrl || '';
     draft.instagramHandle = draft.instagramHandle || '';
+    draft.orientation = normalizeOrientation(draft.orientation);
+    draft.displayScale = snapDisplayScale(draft.displayScale ?? 1.4);
+    draft.timeFormat = draft.timeFormat === 24 ? 24 : 12;
+    draft.weatherEffects = draft.weatherEffects !== false;
     draft.modules = {
       clock: draft.modules?.clock !== false,
       prayer: draft.modules?.prayer !== false,

@@ -21,6 +21,8 @@ export type DealMedia = {
   endsAt?: string;
 };
 
+export type DisplayOrientation = 'auto' | 'vertical' | 'horizontal';
+
 export type ShopConfig = {
   id: string;
   name: string;
@@ -45,6 +47,10 @@ export type ShopConfig = {
   googleReviewUrl: string;
   /** Instagram username without @. */
   instagramHandle: string;
+  /** Same idea as house-display: auto follows the screen; force vertical/horizontal for the TV. */
+  orientation: DisplayOrientation;
+  /** Overall UI zoom (TV viewing distance). Same steps as house-display Compact → Extra large. */
+  displayScale: number;
   modules: {
     clock: boolean;
     prayer: boolean;
@@ -58,6 +64,34 @@ export type ShopConfig = {
   rotateSeconds: number;
   updatedAt: string;
 };
+
+export const DISPLAY_SCALE_OPTIONS: { value: number; label: string }[] = [
+  { value: 1.0, label: 'Compact' },
+  { value: 1.2, label: 'Comfortable' },
+  { value: 1.4, label: 'TV (default)' },
+  { value: 1.6, label: 'Large TV' },
+  { value: 1.8, label: 'Extra large' },
+];
+
+export const ORIENTATION_OPTIONS: { value: DisplayOrientation; label: string }[] = [
+  { value: 'auto', label: 'Auto (follow screen)' },
+  { value: 'vertical', label: 'Vertical (tall)' },
+  { value: 'horizontal', label: 'Horizontal (wide)' },
+];
+
+/** Keep select values valid when old or unknown scales are stored. */
+export function snapDisplayScale(value: number): number {
+  const options = DISPLAY_SCALE_OPTIONS.map((o) => o.value);
+  const n = Number(value);
+  if (options.includes(n)) return n;
+  if (!Number.isFinite(n)) return 1.4;
+  return options.reduce((best, cur) => (Math.abs(cur - n) < Math.abs(best - n) ? cur : best));
+}
+
+export function normalizeOrientation(value: unknown): DisplayOrientation {
+  if (value === 'vertical' || value === 'horizontal' || value === 'auto') return value;
+  return 'auto';
+}
 
 export const SUNSPIRE_DEFAULTS: ShopConfig = {
   id: 'sunspire',
@@ -87,6 +121,8 @@ export const SUNSPIRE_DEFAULTS: ShopConfig = {
   googleReviewUrl:
     'https://www.google.com/maps/search/?api=1&query=Sunspire+Coffee+and+Bake+Shop+Center+Line+MI',
   instagramHandle: '',
+  orientation: 'auto',
+  displayScale: 1.4,
   modules: {
     clock: true,
     prayer: true,

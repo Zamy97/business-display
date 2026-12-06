@@ -333,6 +333,42 @@
       <section class="card">
         <div class="section-head">
           <div>
+            <h2>Display</h2>
+            <p class="hint">Same size and layout options as house-display.</p>
+          </div>
+        </div>
+        <label class="field">
+          <span class="label">Display size</span>
+          <select class="control" name="displayScale" [(ngModel)]="draft.displayScale">
+            @for (opt of scaleOptions; track opt.value) {
+              <option [ngValue]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Screen layout</span>
+          <select class="control" name="orientation" [(ngModel)]="draft.orientation">
+            @for (opt of orientationOptions; track opt.value) {
+              <option [ngValue]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Clock format</span>
+          <select class="control" name="timeFormat" [(ngModel)]="draft.timeFormat">
+            <option [ngValue]="12">12-hour</option>
+            <option [ngValue]="24">24-hour</option>
+          </select>
+        </label>
+        <p class="tip">
+          Compact fits more on a close screen. TV / Large TV is better from across the room. Wide screens cap size at
+          Comfortable so side panels stay readable.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <div>
             <h2>What’s on the TV</h2>
             <p class="hint">Turn sections on or off.</p>
           </div>
@@ -347,6 +383,9 @@
           <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.hours" name="mHours" /> Hours</label>
           <label class="toggle"
             ><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Review QR &amp; Instagram</label
+          >
+          <label class="toggle"
+            ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> Weather effects</label
           >
         </div>
       </section>
