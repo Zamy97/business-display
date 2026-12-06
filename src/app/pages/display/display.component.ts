@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, switchMap, timer } from 'rxjs';
 import { ClockComponent } from '../../components/clock/clock.component';
@@ -11,6 +11,8 @@ import { ShopInfoComponent } from '../../components/shop-info/shop-info.componen
 import { ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 import { WeatherService } from '../../core/services/weather.service';
+
+export type ViewOrientation = 'vertical' | 'horizontal';
 
 @Component({
   selector: 'app-display',
@@ -36,12 +38,14 @@ export class DisplayComponent implements OnInit, OnDestroy {
   readonly shopId = signal('sunspire');
   readonly shop = signal<ShopConfig>(structuredClone(SUNSPIRE_DEFAULTS));
   readonly forcePortrait = signal(false);
-  readonly viewportPortrait = signal(false);
+  private readonly screenOrientation = signal<ViewOrientation>(this.readScreenOrientation());
   private sub?: Subscription;
-  private mediaQuery?: MediaQueryList;
-  private onMediaChange?: (event: MediaQueryListEvent) => void;
 
-  readonly isPortrait = computed(() => this.forcePortrait() || this.viewportPortrait());
+  /** Same idea as house-display: forced query, else screen shape. */
+  readonly viewOrientation = computed<ViewOrientation>(() => {
+    if (this.forcePortrait()) return 'vertical';
+    return this.screenOrientation();
+  });
 
   readonly weatherEffect = computed(() => {
     const cfg = this.shop();
@@ -50,14 +54,10 @@ export class DisplayComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.mediaQuery = window.matchMedia('(orientation: portrait), (max-aspect-ratio: 10/12)');
-    this.viewportPortrait.set(this.mediaQuery.matches);
-    this.onMediaChange = (event) => this.viewportPortrait.set(event.matches);
-    this.mediaQuery.addEventListener('change', this.onMediaChange);
-
     this.sub = this.route.queryParamMap.subscribe((params) => {
       const layout = (params.get('layout') || '').toLowerCase();
       this.forcePortrait.set(layout === 'vertical' || layout === 'portrait');
+      this.screenOrientation.set(this.readScreenOrientation());
     });
 
     this.sub.add(
@@ -75,8 +75,14 @@ export class DisplayComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
-    if (this.mediaQuery && this.onMediaChange) {
-      this.mediaQuery.removeEventListener('change', this.onMediaChange);
-    }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.screenOrientation.set(this.readScreenOrientation());
+  }
+
+  private readScreenOrientation(): ViewOrientation {
+    return window.innerHeight >= window.innerWidth ? 'vertical' : 'horizontal';
   }
 }

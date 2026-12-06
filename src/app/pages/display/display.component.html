@@ -1,14 +1,14 @@
-<div
-  class="stage"
-  [class.stage--portrait-preview]="forcePortrait()"
-  [attr.data-layout]="isPortrait() ? 'portrait' : 'landscape'"
->
-  <div class="mirror" [class.mirror--portrait]="isPortrait()">
+<div class="stage" [attr.data-orientation]="viewOrientation()">
+  <div
+    class="mirror"
+    [attr.data-orientation]="viewOrientation()"
+    [class.mirror--preview]="forcePortrait()"
+  >
     <app-weather-effects [effect]="weatherEffect()" />
     <a class="manage-fab" [routerLink]="['/', shopId(), 'manage']" title="Manage deals">✎</a>
 
-    <aside class="col left">
-      <div class="left-top">
+    <div class="region top">
+      <aside class="region top-left">
         @if (shop().modules.clock) {
           <app-clock [timeFormat]="shop().timeFormat" />
         }
@@ -18,33 +18,33 @@
         @if (shop().modules.worldClocks && shop().worldClocks.length) {
           <app-world-clocks [clocks]="shop().worldClocks" [timeFormat]="shop().timeFormat" />
         }
-      </div>
-      <app-shop-info
-        class="shop-meta"
-        [name]="shop().name"
-        [tagline]="shop().tagline || ''"
-        [address]="shop().address || ''"
-        [phone]="shop().phone || ''"
-        [hours]="shop().hours || []"
-        [googleReviewUrl]="shop().googleReviewUrl || ''"
-        [instagramHandle]="shop().instagramHandle || ''"
-        [showHours]="shop().modules.hours !== false"
-        [showSocial]="shop().modules.social !== false"
-      />
-    </aside>
+        <app-shop-info
+          class="shop-meta"
+          [name]="shop().name"
+          [tagline]="shop().tagline || ''"
+          [address]="shop().address || ''"
+          [phone]="shop().phone || ''"
+          [hours]="shop().hours || []"
+          [googleReviewUrl]="shop().googleReviewUrl || ''"
+          [instagramHandle]="shop().instagramHandle || ''"
+          [showHours]="shop().modules.hours !== false"
+          [showSocial]="shop().modules.social !== false"
+        />
+      </aside>
 
-    <main class="col center">
+      <aside class="region top-right">
+        @if (shop().modules.weather) {
+          <app-weather [config]="shop()" />
+        }
+      </aside>
+    </div>
+
+    <div class="region bottom-bar">
       <app-promo
         [media]="shop().media"
         [rotateSeconds]="shop().rotateSeconds"
         [shopName]="shop().name"
       />
-    </main>
-
-    <aside class="col right">
-      @if (shop().modules.weather) {
-        <app-weather [config]="shop()" />
-      }
-    </aside>
+    </div>
   </div>
 </div>

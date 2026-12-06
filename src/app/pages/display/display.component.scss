@@ -14,19 +14,19 @@
 }
 
 .mirror {
-  --display-scale: 1.2;
+  --display-scale: 1.25;
+  --side-width: 260px;
   position: relative;
-  width: calc(100vw / var(--display-scale));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 10px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  background: #0b0907;
+  overflow: hidden;
+  zoom: var(--display-scale);
   height: calc(100dvh / var(--display-scale));
   max-height: calc(100dvh / var(--display-scale));
-  zoom: var(--display-scale);
-  display: grid;
-  grid-template-columns: minmax(210px, 250px) minmax(0, 1.55fr) minmax(240px, 320px);
-  gap: 14px;
-  padding: 12px 14px;
-  box-sizing: border-box;
-  overflow: hidden;
-  background: #0b0907;
 }
 
 app-weather-effects {
@@ -52,42 +52,58 @@ app-weather-effects {
   color: #f4d03f;
 }
 
-.col {
+.region.top {
   position: relative;
   z-index: 2;
-  min-width: 0;
   min-height: 0;
-  height: 100%;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
   overflow: hidden;
 }
 
-.left-top {
+.region.top-left {
+  width: var(--side-width);
+  flex: 0 0 var(--side-width);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  flex: 1 1 auto;
+  gap: 8px;
   min-height: 0;
   overflow: hidden;
 }
 
-.col.left .left-top > * {
+.region.top-right {
   flex: 0 1 auto;
+  max-width: var(--weather-wide, 400px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: stretch;
   min-height: 0;
   overflow: hidden;
+  margin-left: auto;
 }
 
-.col.center app-promo {
+.region.top-right app-weather,
+.region.top-right ::ng-deep .weather-stack {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   height: 100%;
+}
+
+.region.bottom-bar {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-.col.right app-weather {
+.region.bottom-bar app-promo {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
@@ -100,14 +116,42 @@ app-weather-effects {
   flex: 0 0 auto;
 }
 
-/* Desktop preview frame for vertical layout */
-.stage--portrait-preview {
-  background:
-    radial-gradient(circle at top, rgba(244, 208, 63, 0.08), transparent 35%),
-    #120e0b;
+/* ── Vertical (tall / portrait) — same as house-display ── */
+.mirror[data-orientation='vertical'] {
+  --display-scale: 1.15;
+  width: calc(100vw / var(--display-scale));
+  max-width: none;
+  grid-template-rows: min-content minmax(0, 1fr);
 }
 
-.stage--portrait-preview .mirror {
+.mirror[data-orientation='vertical'] .region.top,
+.mirror[data-orientation='vertical'] .region.top-left,
+.mirror[data-orientation='vertical'] .region.top-right {
+  min-height: min-content;
+  overflow: hidden;
+}
+
+.mirror[data-orientation='vertical'] .region.top-left {
+  --side-width: 240px;
+  width: var(--side-width);
+  flex-basis: var(--side-width);
+}
+
+.mirror[data-orientation='vertical'] .region.top-right {
+  max-width: min(360px, 48vw);
+}
+
+.mirror[data-orientation='vertical'] .region.bottom-bar {
+  width: 100%;
+}
+
+.mirror[data-orientation='vertical'] .shop-meta {
+  max-height: 210px;
+  overflow: auto;
+}
+
+/* Desktop forced vertical preview frame */
+.mirror--preview[data-orientation='vertical'] {
   --display-scale: 1;
   zoom: 1;
   width: min(430px, calc(100vw - 28px));
@@ -119,77 +163,119 @@ app-weather-effects {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
-/* Vertical composition */
-.mirror--portrait {
-  --display-scale: 1;
-  zoom: 1;
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto minmax(0, 1.25fr) minmax(120px, 26%) auto;
-  grid-template-areas:
-    'top'
-    'deal'
-    'weather'
-    'shop';
-  gap: 8px;
-  padding: 10px;
+.stage:has(.mirror--preview) {
+  background:
+    radial-gradient(circle at top, rgba(244, 208, 63, 0.08), transparent 35%),
+    #120e0b;
 }
 
-.mirror--portrait .col.left {
+.mirror--preview[data-orientation='vertical'] .region.top-left {
+  --side-width: 160px;
+  width: var(--side-width);
+  flex-basis: var(--side-width);
+}
+
+.mirror--preview[data-orientation='vertical'] .region.top-right {
+  max-width: 180px;
+}
+
+.mirror--preview[data-orientation='vertical'] ::ng-deep {
+  .clock-panel .time {
+    font-size: 1.6rem;
+  }
+
+  .clock-panel .date {
+    font-size: 0.78rem;
+  }
+
+  app-prayer td {
+    font-size: 0.72rem;
+    padding: 2px 4px;
+  }
+
+  .section-title {
+    font-size: 0.72rem;
+  }
+
+  .temp {
+    font-size: 1.8rem;
+  }
+
+  .hero-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .meta {
+    font-size: 0.78rem;
+    gap: 8px;
+  }
+
+  .tile .forecast-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .qr-block img {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* ── Horizontal (wide) — deal center, sides on top row ── */
+.mirror[data-orientation='horizontal'] {
+  --display-scale: 1.2;
+  width: calc(100vw / var(--display-scale));
+  max-width: none;
+  padding: 10px 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 12px;
+  align-items: start;
+}
+
+.mirror[data-orientation='horizontal'] .region.top {
   display: contents;
 }
 
-.mirror--portrait .left-top {
-  grid-area: top;
+.mirror[data-orientation='horizontal'] .region.top-left {
+  --side-width: 250px;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  width: var(--side-width);
+  flex-basis: var(--side-width);
+  align-self: stretch;
+  height: 100%;
+  max-height: 100%;
+  position: relative;
   z-index: 2;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-  flex: 0 0 auto;
-  min-height: 0;
-  overflow: visible;
-}
-
-.mirror--portrait .left-top > * {
-  flex: 1 1 140px;
-  min-width: 0;
-  max-height: 160px;
   overflow: hidden;
+  background: #0b0907;
 }
 
-.mirror--portrait .col.center {
-  grid-area: deal;
-  height: auto;
-  min-height: 0;
-}
-
-.mirror--portrait .col.right {
-  grid-area: weather;
-  height: auto;
-  min-height: 0;
+.mirror[data-orientation='horizontal'] .region.top-right {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  max-width: 340px;
+  margin-left: 0;
+  align-self: stretch;
+  height: 100%;
+  justify-self: end;
+  position: relative;
+  z-index: 2;
   overflow: hidden;
+  background: #0b0907;
 }
 
-.mirror--portrait .col.right app-weather {
+.mirror[data-orientation='horizontal'] .region.bottom-bar {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  z-index: 2;
+  width: 100%;
   height: 100%;
   min-height: 0;
-}
-
-.mirror--portrait .shop-meta {
-  grid-area: shop;
-  z-index: 2;
-  margin-top: 0;
-  max-height: 100%;
-  overflow: auto;
-}
-
-@media (orientation: portrait), (max-aspect-ratio: 10/12) {
-  .stage:not(.stage--portrait-preview) .mirror {
-    width: 100vw;
-    height: 100dvh;
-  }
+  align-self: stretch;
+  justify-self: stretch;
 }
