@@ -3,7 +3,6 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 100%;
   min-height: 0;
   flex: 0 1 auto;
   overflow: visible;
@@ -18,7 +17,7 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 10px;
   height: auto;
   min-height: 0;
 }
@@ -28,7 +27,7 @@
   background: none;
   border: none;
   box-shadow: none;
-  padding: 0 4px 4px;
+  padding: 0 4px 2px;
   flex: 0 0 auto;
   min-height: 0;
 }
@@ -36,12 +35,12 @@
 .current {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .section-title {
   color: var(--brown-deep, #3f2a16);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin: 0;
@@ -51,14 +50,14 @@
 }
 
 .current .section-title {
-  padding-bottom: 6px;
+  padding-bottom: 5px;
   border-bottom: 1px solid rgba(63, 42, 22, 0.28);
 }
 
 .forecast .section-title {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   text-align: center;
   width: 100%;
 }
@@ -67,24 +66,24 @@
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 8px 16px;
   color: var(--text);
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 500;
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .meta-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
 }
 
 .wi {
-  width: 1.35em;
-  height: 1.35em;
+  width: 1.3em;
+  height: 1.3em;
   object-fit: contain;
   flex: 0 0 auto;
   filter: drop-shadow(0 0 0.6px rgba(63, 42, 22, 0.45));
@@ -94,24 +93,24 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 12px;
   margin: 0;
   min-width: 0;
 }
 
 .hero-icon {
-  width: 100px;
-  height: 100px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   flex: 0 0 auto;
-  padding: 8px;
+  /* No dark circular cutout — just a light plate + shadow */
+  padding: 4px;
   box-sizing: content-box;
-  border-radius: 50%;
-  background: #fffaf3;
-  border: 2px solid rgba(63, 42, 22, 0.35);
-  box-shadow: 0 2px 8px rgba(63, 42, 22, 0.18);
-  /* Pale PNGs/SVGs read on cream */
-  filter: contrast(1.2) saturate(1.15) brightness(0.92);
+  border-radius: 14px;
+  background: rgba(255, 250, 243, 0.92);
+  border: 1px solid rgba(63, 42, 22, 0.22);
+  box-shadow: 0 1px 4px rgba(63, 42, 22, 0.12);
+  filter: contrast(1.18) saturate(1.12) brightness(0.94);
 }
 
 .hero-temps {
@@ -121,14 +120,14 @@
 
 .temp {
   color: var(--brown-deep, #3f2a16);
-  font-size: 3.4rem;
-  font-weight: 600;
+  font-size: 3.2rem;
+  font-weight: 650;
   line-height: 1;
 }
 
 .feels {
-  margin-top: 6px;
-  font-size: 1.25rem;
+  margin-top: 4px;
+  font-size: 1.2rem;
   font-weight: 500;
   color: var(--text);
   line-height: 1.25;
@@ -143,25 +142,25 @@
   margin-left: auto;
   margin-right: 0;
   margin-top: 0;
-  padding: 8px 0 2px 4px;
+  padding: 6px 0 0 2px;
   border-top: 1px solid rgba(63, 42, 22, 0.28);
   box-sizing: border-box;
 }
 
 .tiles {
   display: inline-grid;
-  grid-template-columns: repeat(2, minmax(6.2rem, max-content));
-  column-gap: 14px;
+  grid-template-columns: repeat(2, minmax(5.8rem, max-content));
+  column-gap: 12px;
   justify-items: center;
   justify-content: end;
   width: 100%;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .tiles.daily {
   position: relative;
   margin-bottom: 0;
-  row-gap: 10px;
+  row-gap: 8px;
 }
 
 .tiles.daily::before {
@@ -169,7 +168,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -6px;
+  top: -5px;
   height: 1px;
   background: rgba(63, 42, 22, 0.22);
 }
@@ -177,14 +176,14 @@
 .tile {
   position: relative;
   width: auto;
-  min-width: 6.2rem;
+  min-width: 5.8rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   padding: 2px;
-  gap: 3px;
+  gap: 2px;
 }
 
 .tile:nth-child(odd)::after {
@@ -192,7 +191,7 @@
   position: absolute;
   top: 4px;
   bottom: 4px;
-  right: -7px;
+  right: -6px;
   width: 1px;
   background: rgba(63, 42, 22, 0.28);
   pointer-events: none;
@@ -202,46 +201,46 @@
   content: "";
   position: absolute;
   left: 0;
-  top: -5px;
-  width: calc(200% + 14px);
+  top: -4px;
+  width: calc(200% + 12px);
   height: 1px;
   background: rgba(63, 42, 22, 0.22);
   pointer-events: none;
 }
 
 .tile .forecast-icon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   display: block;
   margin: 2px auto;
   object-fit: contain;
-  padding: 6px;
+  padding: 4px;
   box-sizing: content-box;
-  border-radius: 50%;
-  background: #3f2a16;
-  border: 1px solid rgba(63, 42, 22, 0.5);
-  box-shadow: 0 1px 4px rgba(63, 42, 22, 0.25);
-  /* Light 6fa glyphs pop on dark chip */
-  filter: none;
+  border-radius: 10px;
+  background: rgba(255, 250, 243, 0.95);
+  border: 1px solid rgba(63, 42, 22, 0.28);
+  box-shadow: 0 1px 3px rgba(63, 42, 22, 0.14);
+  /* Darken pale glyphs without a black hole cutout */
+  filter: contrast(1.25) saturate(1.1) brightness(0.88);
 }
 
 .label {
   color: var(--brown-deep, #3f2a16);
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .val {
   color: var(--brown-deep, #3f2a16);
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   font-weight: 650;
 }
 
 .range {
   color: var(--text);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 500;
   white-space: nowrap;
 }

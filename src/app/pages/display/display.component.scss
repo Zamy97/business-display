@@ -24,8 +24,8 @@
   left: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  row-gap: 8px;
-  padding: 14px 18px 12px;
+  row-gap: 10px;
+  padding: 12px 16px 10px;
   box-sizing: border-box;
   background: var(--bg, #f6ead2);
   overflow: hidden;
@@ -36,7 +36,6 @@
   zoom: 1;
 }
 
-/* Soft overlay so FX stay visible but don’t bury the deal */
 app-weather-effects {
   position: absolute;
   inset: 0;
@@ -61,8 +60,8 @@ app-weather-effects {
 }
 
 /*
- * Left and right modules are independent columns.
- * Turning prayer/hours/etc off must not reflow or crush the weather column.
+ * Independent columns — toggling modules must not clip or crush the other side.
+ * No max-height trap: that was cutting shop info + weather forecast on the Pi.
  */
 .region.top {
   position: relative;
@@ -72,7 +71,7 @@ app-weather-effects {
   grid-template-columns: minmax(0, var(--card-width)) minmax(0, 1fr) minmax(0, var(--weather-wide));
   align-items: start;
   column-gap: 20px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .region.top-left {
@@ -81,12 +80,11 @@ app-weather-effects {
   max-width: var(--card-width);
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 4px;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
-/* Collapse the left track when every left module is off */
 .region.top-left:not(:has(> *)) {
   display: none;
 }
@@ -152,24 +150,21 @@ app-weather-effects {
 }
 
 .shop-meta {
-  margin-top: 6px;
+  margin-top: 4px;
   flex: 0 0 auto;
   min-height: 0;
 }
 
 /* ── Vertical (tall / portrait) ── */
 .mirror[data-orientation='vertical'] {
-  grid-template-rows: min-content minmax(0, 1fr);
+  /* Top = natural module height (no clipping). Deal fills the rest. */
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .mirror[data-orientation='vertical'] .region.top,
-.mirror[data-orientation='vertical'] .region.top-left {
-  min-height: min-content;
-  overflow: hidden;
-}
-
+.mirror[data-orientation='vertical'] .region.top-left,
 .mirror[data-orientation='vertical'] .region.top-right {
-  min-height: min-content;
+  min-height: 0;
   overflow: visible;
 }
 
@@ -178,14 +173,9 @@ app-weather-effects {
   min-height: 0;
 }
 
-.mirror[data-orientation='vertical'] .shop-meta {
-  max-height: none;
-  overflow: hidden;
-}
-
 .mirror[data-orientation='vertical'] .shop-meta ::ng-deep {
   .shop-info {
-    gap: 6px;
+    gap: 5px;
     padding: 6px 8px 8px;
   }
 
@@ -203,14 +193,25 @@ app-weather-effects {
   }
 
   .qr-block img {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
   }
 }
 
-/* Prefer deal space, but don’t clip weather into blank cream */
-.mirror[data-orientation='vertical'] .region.top {
-  max-height: 58%;
+/* Compact prayer a bit so the deal still gets room — without cutting modules off */
+.mirror[data-orientation='vertical'] .region.top-left ::ng-deep {
+  .panel {
+    margin-bottom: 6px;
+    padding: 8px 10px;
+  }
+
+  .clock-panel .time {
+    font-size: 3rem;
+  }
+
+  .clock-panel .date {
+    font-size: 1.25rem;
+  }
 }
 
 /* ── Horizontal (wide) — deal is the center column ── */
@@ -238,7 +239,7 @@ app-weather-effects {
   max-height: 100%;
   position: relative;
   z-index: 2;
-  overflow: hidden;
+  overflow: auto;
   background: transparent;
 }
 
@@ -257,7 +258,7 @@ app-weather-effects {
   max-height: 100%;
   position: relative;
   z-index: 2;
-  overflow: hidden;
+  overflow: auto;
   background: transparent;
 }
 
@@ -279,8 +280,6 @@ app-weather-effects {
 
 .mirror[data-orientation='horizontal'] .shop-meta {
   margin-top: 8px;
-  max-height: none;
-  overflow: hidden;
 }
 
 .mirror[data-orientation='horizontal'] .shop-meta ::ng-deep {
