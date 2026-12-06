@@ -132,7 +132,7 @@ export const SUNSPIRE_DEFAULTS: ShopConfig = {
     social: true,
   },
   media: [],
-  rotateSeconds: 20,
+  rotateSeconds: 0,
   updatedAt: new Date(0).toISOString(),
 };
 

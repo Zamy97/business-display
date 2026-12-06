@@ -44,7 +44,7 @@ const DEFAULT_SHOPS = {
       social: true,
     },
     media: [],
-    rotateSeconds: 20,
+    rotateSeconds: 0,
     updatedAt: new Date(0).toISOString(),
   },
 };
@@ -150,7 +150,7 @@ function blankShopDefaults(shopId) {
       social: true,
     },
     media: [],
-    rotateSeconds: 20,
+    rotateSeconds: 0,
     updatedAt: new Date(0).toISOString(),
   };
 }

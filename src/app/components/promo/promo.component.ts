@@ -35,7 +35,7 @@ function isLiveNow(item: DealMedia, nowMs: number): boolean {
 })
 export class PromoComponent implements OnChanges, OnDestroy {
   @Input() media: DealMedia[] = [];
-  @Input() rotateSeconds = 20;
+  @Input() rotateSeconds = 0;
   @Input() shopName = '';
 
   current: DealMedia | null = null;
@@ -60,9 +60,8 @@ export class PromoComponent implements OnChanges, OnDestroy {
   }
 
   private livePool(nowMs = Date.now()): DealMedia[] {
-    const withUrl = (this.media || []).filter((m) => m.url && isLiveNow(m, nowMs));
-    const active = withUrl.filter((m) => m.active);
-    return active.length ? active : withUrl;
+    // Only deals you turned on (Activate / Show only / Post). No silent fallback to every upload.
+    return (this.media || []).filter((m) => m.active && m.url && isLiveNow(m, nowMs));
   }
 
   private resetRotation(): void {

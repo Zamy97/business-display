@@ -293,18 +293,16 @@
                     <option [ngValue]="24">24-hour</option>
                   </select>
                 </label>
-                <label class="field">
-                  <span class="label">Deal rotate (sec)</span>
-                  <input
-                    class="control"
-                    type="number"
-                    min="0"
-                    max="600"
-                    name="rotateSeconds"
-                    [(ngModel)]="rotateSecondsDraft"
-                  />
-                </label>
                 <div class="toggles compact">
+                  <label class="toggle"
+                    ><input
+                      type="checkbox"
+                      name="mRotate"
+                      [ngModel]="rotateDealsOn"
+                      (ngModelChange)="setRotateDeals($event)"
+                    />
+                    Rotate deals</label
+                  >
                   <label class="toggle"
                     ><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label
                   >
@@ -324,9 +322,22 @@
                     ><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Reviews</label
                   >
                   <label class="toggle"
-                    ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> FX</label
+                    ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> Weather FX</label
                   >
                 </div>
+                @if (rotateDealsOn) {
+                  <label class="field">
+                    <span class="label">Rotate every (sec)</span>
+                    <input
+                      class="control"
+                      type="number"
+                      min="5"
+                      max="600"
+                      name="rotateSeconds"
+                      [(ngModel)]="rotateSecondsDraft"
+                    />
+                  </label>
+                }
               </div>
             </section>
 

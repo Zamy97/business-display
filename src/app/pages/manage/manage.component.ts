@@ -80,7 +80,7 @@ export class ManageComponent implements OnInit, OnDestroy {
   unlocked = signal(false);
   busy = signal(false);
   message = signal('');
-  rotateSecondsDraft = 20;
+  rotateSecondsDraft = 0;
   tab: ManageTab = 'deals';
   expandedDealId = '';
   readonly scaleOptions = DISPLAY_SCALE_OPTIONS;
@@ -115,6 +115,14 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.tab = next;
   }
 
+  get rotateDealsOn(): boolean {
+    return this.rotateSecondsDraft > 0;
+  }
+
+  setRotateDeals(on: boolean): void {
+    this.rotateSecondsDraft = on ? Math.max(5, this.rotateSecondsDraft || 20) : 0;
+  }
+
   /** Hard reload the TV page so a Pi/kiosk picks up a new deploy (same idea as house-display). */
   reloadDisplay(): void {
     window.location.assign(`/${this.shopId}`);
@@ -129,7 +137,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.shop.set(res.shop);
         this.draft = this.normalizeDraft(res.shop);
-        this.rotateSecondsDraft = res.shop.rotateSeconds ?? 20;
+        this.rotateSecondsDraft = res.shop.rotateSeconds ?? 0;
         this.syncEditDraft(res.shop.media || []);
         if (res.authed) this.unlocked.set(true);
       },
@@ -517,7 +525,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       next: (shop) => {
         this.shop.set(shop);
         this.draft = this.normalizeDraft(shop);
-        this.rotateSecondsDraft = shop.rotateSeconds ?? 20;
+        this.rotateSecondsDraft = shop.rotateSeconds ?? 0;
         this.syncEditDraft(shop.media || []);
         this.unlocked.set(true);
         this.busy.set(false);
