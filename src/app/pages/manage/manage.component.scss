@@ -629,6 +629,16 @@ select.control {
   gap: 10px;
 }
 
+.save-row.three {
+  grid-template-columns: 1fr 1fr 1.35fr;
+}
+
+@media (max-width: 720px) {
+  .save-row.three {
+    grid-template-columns: 1fr;
+  }
+}
+
 .toast {
   position: fixed;
   left: 16px;

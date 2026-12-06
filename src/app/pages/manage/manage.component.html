@@ -8,6 +8,7 @@
     <div class="top-actions">
       <a class="btn ghost" [routerLink]="['/', shopId]">View TV</a>
       @if (unlocked()) {
+        <button type="button" class="btn ghost" (click)="reloadDisplay()">Reload display</button>
         <button type="button" class="btn ghost quiet" (click)="logout()">Lock</button>
       }
     </div>
@@ -300,7 +301,8 @@
             </label>
           </section>
 
-          <div class="save-row settings-save">
+          <div class="save-row settings-save three">
+            <button type="button" class="btn ghost wide" (click)="reloadDisplay()">Reload display</button>
             <button type="button" class="btn ghost wide" (click)="saveShopInfo(false)" [disabled]="busy()">
               Save
             </button>
@@ -448,7 +450,8 @@
             </label>
           </section>
 
-          <div class="save-row settings-save">
+          <div class="save-row settings-save three">
+            <button type="button" class="btn ghost wide" (click)="reloadDisplay()">Reload display</button>
             <button type="button" class="btn ghost wide" (click)="saveScreen(false)" [disabled]="busy()">
               Save
             </button>

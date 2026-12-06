@@ -139,6 +139,11 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.tab = next;
   }
 
+  /** Hard reload the TV page so a Pi/kiosk picks up a new deploy (same idea as house-display). */
+  reloadDisplay(): void {
+    window.location.assign(`/${this.shopId}`);
+  }
+
   toggleDealEdit(id: string): void {
     this.expandedDealId = this.expandedDealId === id ? '' : id;
   }
