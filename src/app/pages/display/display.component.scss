@@ -50,24 +50,15 @@ app-weather-effects {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   min-height: 0;
   padding: 2px 48px 4px;
   text-align: center;
 }
 
-.brand-logo {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  flex: 0 0 auto;
-  display: block;
-}
-
 .brand-copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 1px;
   min-width: 0;
 }
@@ -193,11 +184,6 @@ app-weather-effects {
 .mirror[data-orientation='vertical'] {
   /* Brand, modules, then deal image in leftover space */
   grid-template-rows: min-content min-content minmax(0, 1fr);
-}
-
-.mirror[data-orientation='vertical'] .brand-logo {
-  width: 44px;
-  height: 44px;
 }
 
 .mirror[data-orientation='vertical'] .brand-name {
