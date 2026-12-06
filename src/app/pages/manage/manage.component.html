@@ -3,22 +3,23 @@
     <div>
       <p class="eyebrow">Staff manage</p>
       <h1>{{ shop().name }}</h1>
-      <p class="sub">Update deals and what shows on the TV.</p>
+      <p class="sub">Simple controls for what customers see on the TV.</p>
     </div>
     <div class="top-actions">
-      <a class="ghost" [routerLink]="['/', shopId]">View TV</a>
+      <a class="btn ghost" [routerLink]="['/', shopId]">View TV</a>
       @if (unlocked()) {
-        <button type="button" class="ghost quiet" (click)="logout()">Lock</button>
+        <button type="button" class="btn ghost quiet" (click)="logout()">Lock</button>
       }
     </div>
   </header>
 
   @if (!unlocked()) {
     <section class="card pin-card">
-      <h2>Enter PIN</h2>
-      <p class="hint">Unlock to change deals, hours, and screen settings.</p>
+      <h2>Enter staff PIN</h2>
+      <p class="hint">Unlock to manage deals, hours, and the TV screen.</p>
       <form (ngSubmit)="login()" class="pin-row">
         <input
+          class="control"
           type="password"
           inputmode="numeric"
           autocomplete="one-time-code"
@@ -27,13 +28,13 @@
           placeholder="PIN"
           maxlength="12"
         />
-        <button type="submit" class="primary" [disabled]="busy() || !pin">Unlock</button>
+        <button type="submit" class="btn primary" [disabled]="busy() || !pin">Unlock</button>
       </form>
     </section>
   } @else {
     <nav class="tabs" aria-label="Manage sections">
       <button type="button" [class.active]="tab === 'deals'" (click)="setTab('deals')">Deals</button>
-      <button type="button" [class.active]="tab === 'shop'" (click)="setTab('shop')">Shop info</button>
+      <button type="button" [class.active]="tab === 'shop'" (click)="setTab('shop')">Shop</button>
       <button type="button" [class.active]="tab === 'screen'" (click)="setTab('screen')">Screen</button>
     </nav>
 
@@ -41,35 +42,41 @@
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>New deal</h2>
-            <p class="hint">Uploads go live on the TV right away.</p>
+            <h2>Post a new deal</h2>
+            <p class="hint">Takes effect on the TV within about 30 seconds.</p>
           </div>
         </div>
 
         <label class="field">
-          <span>Caption (optional)</span>
-          <input type="text" name="caption" [(ngModel)]="caption" placeholder="e.g. December latte special" />
+          <span class="label">Caption</span>
+          <input
+            class="control"
+            type="text"
+            name="caption"
+            [(ngModel)]="caption"
+            placeholder="Optional · e.g. December latte special"
+          />
         </label>
 
         <button type="button" class="linkish" (click)="showUploadTimes = !showUploadTimes">
-          {{ showUploadTimes ? 'Hide schedule' : 'Add schedule (optional)' }}
+          {{ showUploadTimes ? 'Hide schedule' : 'Schedule this deal (optional)' }}
         </button>
 
         @if (showUploadTimes) {
           <div class="timing-grid">
             <label class="field">
-              <span>Show from</span>
-              <input type="datetime-local" name="uploadStart" [(ngModel)]="uploadStartsAt" />
+              <span class="label">Show from</span>
+              <input class="control" type="datetime-local" name="uploadStart" [(ngModel)]="uploadStartsAt" />
             </label>
             <label class="field">
-              <span>Show until</span>
-              <input type="datetime-local" name="uploadEnd" [(ngModel)]="uploadEndsAt" />
+              <span class="label">Show until</span>
+              <input class="control" type="datetime-local" name="uploadEnd" [(ngModel)]="uploadEndsAt" />
             </label>
           </div>
         }
 
         <label class="upload">
-          <strong>Tap to upload photo</strong>
+          <strong>Tap to choose a photo</strong>
           <span>JPG, PNG, or WebP · under 8MB</span>
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFile($event)" />
         </label>
@@ -78,16 +85,18 @@
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>Your deals</h2>
-            <p class="hint">{{ shop().media.length }} image{{ shop().media.length === 1 ? '' : 's' }}</p>
+            <h2>Current deals</h2>
+            <p class="hint">
+              {{ shop().media.length }} saved · tap “Show on TV” to make one active
+            </p>
           </div>
           @if (shop().media.length > 1) {
-            <button type="button" class="ghost small" (click)="activateAll()">Rotate all</button>
+            <button type="button" class="btn ghost sm" (click)="activateAll()">Rotate all</button>
           }
         </div>
 
         @if (!shop().media.length) {
-          <div class="empty">No deals yet. Upload one above.</div>
+          <div class="empty">No deals yet. Upload a photo above.</div>
         }
 
         <div class="deal-list">
@@ -98,7 +107,7 @@
                 <div class="deal-top">
                   <div class="badges">
                     @if (item.active) {
-                      <span class="badge">Active</span>
+                      <span class="badge">On TV</span>
                     }
                     @if (scheduleStatus(item); as status) {
                       <span class="badge muted">{{ status }}</span>
@@ -109,34 +118,36 @@
 
                 <div class="deal-actions">
                   @if (!item.active) {
-                    <button type="button" class="primary small" (click)="activate(item)">Show on TV</button>
+                    <button type="button" class="btn primary sm" (click)="activate(item)">Show on TV</button>
                   }
-                  <button type="button" class="ghost small" (click)="toggleDealSchedule(item.id)">
+                  <button type="button" class="btn ghost sm" (click)="toggleDealSchedule(item.id)">
                     {{ expandedDealId === item.id ? 'Hide times' : 'Set times' }}
                   </button>
-                  <button type="button" class="danger small" (click)="remove(item)">Delete</button>
+                  <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
                 </div>
 
                 @if (expandedDealId === item.id) {
                   <div class="schedule">
                     <label class="field">
-                      <span>From</span>
+                      <span class="label">From</span>
                       <input
+                        class="control"
                         type="datetime-local"
                         [name]="'start-' + item.id"
                         [(ngModel)]="scheduleDraft[item.id].startsAt"
                       />
                     </label>
                     <label class="field">
-                      <span>Until</span>
+                      <span class="label">Until</span>
                       <input
+                        class="control"
                         type="datetime-local"
                         [name]="'end-' + item.id"
                         [(ngModel)]="scheduleDraft[item.id].endsAt"
                       />
                     </label>
                     <div class="inline-actions">
-                      <button type="button" class="primary small" (click)="saveSchedule(item)" [disabled]="busy()">
+                      <button type="button" class="btn primary sm" (click)="saveSchedule(item)" [disabled]="busy()">
                         Save times
                       </button>
                       <button type="button" class="linkish" (click)="clearSchedule(item)" [disabled]="busy()">
@@ -157,71 +168,109 @@
         <div class="section-head">
           <div>
             <h2>Business details</h2>
-            <p class="hint">Name and contact shown on the TV.</p>
+            <p class="hint">Shown on the left side of the TV.</p>
           </div>
         </div>
 
         <label class="field">
-          <span>Shop name</span>
-          <input [(ngModel)]="draft.name" name="name" />
+          <span class="label">Shop name</span>
+          <input class="control" type="text" [(ngModel)]="draft.name" name="name" />
         </label>
         <label class="field">
-          <span>Tagline</span>
-          <input [(ngModel)]="draft.tagline" name="tagline" />
+          <span class="label">Tagline</span>
+          <input class="control" type="text" [(ngModel)]="draft.tagline" name="tagline" />
         </label>
         <label class="field">
-          <span>Address</span>
-          <input [(ngModel)]="draft.address" name="address" />
+          <span class="label">Address</span>
+          <input class="control" type="text" [(ngModel)]="draft.address" name="address" />
         </label>
         <label class="field">
-          <span>Phone</span>
-          <input [(ngModel)]="draft.phone" name="phone" />
+          <span class="label">Phone</span>
+          <input class="control" type="tel" [(ngModel)]="draft.phone" name="phone" />
         </label>
       </section>
 
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>Hours</h2>
-            <p class="hint">Keep it short — a couple of lines is enough.</p>
+            <h2>Store hours</h2>
+            <p class="hint">Example: Mon–Fri and 6 AM – 7 PM.</p>
           </div>
         </div>
 
-        @for (row of draft.hours; track $index) {
-          <div class="hours-edit">
-            <input [(ngModel)]="row.label" [name]="'hoursLabel' + $index" placeholder="Mon–Fri" />
-            <input [(ngModel)]="row.value" [name]="'hoursValue' + $index" placeholder="6 AM – 7 PM" />
-            <button type="button" class="icon-btn" (click)="removeHoursRow($index)" aria-label="Remove hours line">
-              ×
-            </button>
-          </div>
-        }
-        <button type="button" class="ghost small" (click)="addHoursRow()">Add line</button>
+        <div class="hours-list">
+          @for (row of draft.hours; track $index) {
+            <div class="hours-edit">
+              <label class="field compact">
+                <span class="label">Days</span>
+                <input
+                  class="control"
+                  type="text"
+                  [(ngModel)]="row.label"
+                  [name]="'hoursLabel' + $index"
+                  placeholder="Mon–Fri"
+                />
+              </label>
+              <label class="field compact">
+                <span class="label">Open hours</span>
+                <input
+                  class="control"
+                  type="text"
+                  [(ngModel)]="row.value"
+                  [name]="'hoursValue' + $index"
+                  placeholder="6 AM – 7 PM"
+                />
+              </label>
+              <button
+                type="button"
+                class="btn ghost icon"
+                (click)="removeHoursRow($index)"
+                aria-label="Remove hours line"
+              >
+                Remove
+              </button>
+            </div>
+          }
+        </div>
+        <button type="button" class="btn ghost sm" (click)="addHoursRow()">+ Add hours line</button>
       </section>
 
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>Reviews &amp; Instagram</h2>
-            <p class="hint">QR code + handle on the TV.</p>
+            <h2>Google reviews &amp; Instagram</h2>
+            <p class="hint">Customers scan the QR / follow the handle on the TV.</p>
           </div>
         </div>
 
         <label class="field">
-          <span>Google review link</span>
+          <span class="label">Google review link</span>
           <input
+            class="control"
+            type="url"
             [(ngModel)]="draft.googleReviewUrl"
             name="googleReviewUrl"
-            placeholder="Paste review or Maps link"
+            placeholder="Paste the link from Google Business"
           />
         </label>
+        <p class="tip">Tip: In Google Business Profile → Ask for reviews → copy that link.</p>
         <label class="field">
-          <span>Instagram username</span>
-          <input [(ngModel)]="draft.instagramHandle" name="instagramHandle" placeholder="sunspirecoffee" />
+          <span class="label">Instagram username</span>
+          <div class="prefix-input">
+            <span class="prefix">@</span>
+            <input
+              class="control"
+              type="text"
+              [(ngModel)]="draft.instagramHandle"
+              name="instagramHandle"
+              placeholder="yourshop"
+              autocomplete="off"
+            />
+          </div>
         </label>
       </section>
 
-      <button type="button" class="primary wide" (click)="saveShopInfo()" [disabled]="busy()">
+      <button type="button" class="btn primary wide" (click)="saveShopInfo()" [disabled]="busy()">
         Save shop info
       </button>
     }
@@ -231,23 +280,28 @@
         <div class="section-head">
           <div>
             <h2>Deal rotation</h2>
-            <p class="hint">How long each active deal stays on screen.</p>
+            <p class="hint">When more than one deal is active.</p>
           </div>
         </div>
-        <div class="rotate-row">
-          <label class="field grow">
-            <span>Seconds per image</span>
-            <input type="number" min="0" max="600" name="rotateSeconds" [(ngModel)]="rotateSecondsDraft" />
-          </label>
-        </div>
-        <p class="hint tight">Use 0 to freeze on the first active deal.</p>
+        <label class="field">
+          <span class="label">Seconds per image</span>
+          <input
+            class="control narrow"
+            type="number"
+            min="0"
+            max="600"
+            name="rotateSeconds"
+            [(ngModel)]="rotateSecondsDraft"
+          />
+        </label>
+        <p class="tip">Use 0 to keep only the first active deal on screen.</p>
       </section>
 
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>What shows on TV</h2>
-            <p class="hint">Turn pieces on or off.</p>
+            <h2>What’s on the TV</h2>
+            <p class="hint">Turn sections on or off.</p>
           </div>
         </div>
         <div class="toggles">
@@ -267,27 +321,27 @@
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>Weather location</h2>
-            <p class="hint">Only needed if weather is on.</p>
+            <h2>Weather</h2>
+            <p class="hint">Only needed if Weather is turned on above.</p>
           </div>
         </div>
         <label class="field">
-          <span>OpenWeather API key</span>
-          <input [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
+          <span class="label">OpenWeather API key</span>
+          <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
         </label>
         <div class="coords">
           <label class="field">
-            <span>Latitude</span>
-            <input type="number" [(ngModel)]="draft.coords.lat" name="lat" />
+            <span class="label">Latitude</span>
+            <input class="control" type="number" [(ngModel)]="draft.coords.lat" name="lat" />
           </label>
           <label class="field">
-            <span>Longitude</span>
-            <input type="number" [(ngModel)]="draft.coords.lon" name="lon" />
+            <span class="label">Longitude</span>
+            <input class="control" type="number" [(ngModel)]="draft.coords.lon" name="lon" />
           </label>
         </div>
       </section>
 
-      <button type="button" class="primary wide" (click)="saveScreen()" [disabled]="busy()">
+      <button type="button" class="btn primary wide" (click)="saveScreen()" [disabled]="busy()">
         Save screen settings
       </button>
     }
