@@ -188,8 +188,8 @@ export class ManageComponent implements OnInit, OnDestroy {
       this.message.set('Please choose a JPG, PNG, WebP, or GIF');
       return;
     }
-    if (file.size > 8 * 1024 * 1024) {
-      this.message.set('Image must be under 8MB');
+    if (file.size > 25 * 1024 * 1024) {
+      this.message.set('Image must be under 25MB');
       return;
     }
     this.revokePreview();
@@ -262,7 +262,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       return;
     }
     this.busy.set(true);
-    this.message.set('Posting to TV…');
+    this.message.set('Shrinking photo & posting…');
     this.shops
       .uploadMedia(this.shopId, this.composerFile, {
         caption: this.composerCaption,
@@ -282,7 +282,9 @@ export class ManageComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.busy.set(false);
-          this.message.set(err?.error?.error || 'Could not post deal');
+          this.message.set(
+            err?.message || err?.error?.error || 'Could not post deal'
+          );
         },
       });
   }
