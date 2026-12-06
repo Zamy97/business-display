@@ -464,16 +464,41 @@ select.control {
 .settings-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  min-height: 0;
 }
 
-.settings-grid {
+.settings-sheets {
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  min-height: 0;
 }
 
-.settings-grid h2 {
-  margin: 0 0 12px;
+.sheet {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 12px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  flex: 0 0 auto;
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
 }
 
 .toggles.compact {
@@ -482,7 +507,8 @@ select.control {
 
 .toggles.compact .toggle {
   margin-bottom: 0;
-  padding: 10px 11px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
 }
 
 .hours-list {
@@ -635,7 +661,7 @@ select.control {
     grid-template-columns: 1fr 1fr;
   }
 
-  .settings-grid {
+  .settings-sheets {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -644,7 +670,7 @@ select.control {
   }
 
   .page {
-    max-width: 960px;
+    max-width: 1100px;
   }
 
   .deal-row {
@@ -662,7 +688,7 @@ select.control {
   }
 }
 
-@media (min-width: 980px) {
+@media (min-width: 1100px) {
   :host {
     height: 100dvh;
     overflow: hidden;
@@ -670,8 +696,9 @@ select.control {
 
   .page.unlocked {
     height: 100dvh;
-    max-width: 1100px;
-    padding-bottom: 16px;
+    max-width: none;
+    width: 100%;
+    padding: 12px 18px 14px;
     overflow: hidden;
   }
 
@@ -690,21 +717,30 @@ select.control {
   .settings-page {
     flex: 1 1 auto;
     min-height: 0;
-    display: flex;
-    flex-direction: column;
     overflow: hidden;
+    gap: 8px;
   }
 
-  .settings-grid {
+  /* Four columns across the full laptop width — no vertical scroll */
+  .settings-sheets {
     flex: 1 1 auto;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 10px;
     overflow: hidden;
   }
 
-  .settings-grid .card {
+  .sheet {
     min-height: 0;
-    overflow: auto;
+    overflow: hidden;
+    padding: 10px 12px;
+  }
+
+  .sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .settings-save {
@@ -712,16 +748,63 @@ select.control {
   }
 
   .field {
-    margin-bottom: 10px;
+    margin-bottom: 7px;
+  }
+
+  .label {
+    margin-bottom: 3px;
+    font-size: 0.68rem;
   }
 
   .control {
-    min-height: 42px;
-    padding: 9px 12px;
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 0.92rem;
+  }
+
+  .hours-list {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .hours-edit {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .btn.icon {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .toggles.compact {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .toggles.compact .toggle {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .coords {
+    gap: 6px;
   }
 
   .top-copy .sub {
     display: none;
+  }
+
+  h1 {
+    font-size: 1.15rem;
+  }
+
+  .tabs button {
+    padding: 9px 8px;
+  }
+
+  .save-row .btn.wide {
+    min-height: 44px;
   }
 }
 
