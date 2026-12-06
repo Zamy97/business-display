@@ -35,7 +35,8 @@ export class WeatherComponent implements OnChanges, OnDestroy {
   }
 
   forecastIcon(icon: string): string {
-    return this.weatherService.iconUrl(icon);
+    // Use the same PNG set as the hero — animated 6fa SVGs + CSS filters break on Pi Chromium.
+    return this.weatherService.currentIconUrl(icon);
   }
 
   extraIcon(name: 'wind' | 'sunrise' | 'sunset'): string {

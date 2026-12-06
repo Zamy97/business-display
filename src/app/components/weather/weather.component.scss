@@ -103,14 +103,12 @@
   height: 96px;
   object-fit: contain;
   flex: 0 0 auto;
-  /* No dark circular cutout — just a light plate + shadow */
   padding: 4px;
   box-sizing: content-box;
   border-radius: 14px;
   background: rgba(255, 250, 243, 0.92);
   border: 1px solid rgba(63, 42, 22, 0.22);
   box-shadow: 0 1px 4px rgba(63, 42, 22, 0.12);
-  filter: contrast(1.18) saturate(1.12) brightness(0.94);
 }
 
 .hero-temps {
@@ -209,19 +207,17 @@
 }
 
 .tile .forecast-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: block;
   margin: 2px auto;
   object-fit: contain;
-  padding: 4px;
+  padding: 3px;
   box-sizing: content-box;
   border-radius: 10px;
   background: rgba(255, 250, 243, 0.95);
   border: 1px solid rgba(63, 42, 22, 0.28);
   box-shadow: 0 1px 3px rgba(63, 42, 22, 0.14);
-  /* Darken pale glyphs without a black hole cutout */
-  filter: contrast(1.25) saturate(1.1) brightness(0.88);
 }
 
 .label {
