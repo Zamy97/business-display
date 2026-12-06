@@ -2,7 +2,7 @@
   <div
     class="mirror"
     [attr.data-orientation]="viewOrientation()"
-    [style.--display-scale]="effectiveScale()"
+    [style.--display-scale]="'' + effectiveScale()"
   >
     <app-weather-effects [effect]="weatherEffect()" />
     <a class="manage-fab" [routerLink]="['/', shopId(), 'manage']" title="Manage deals">✎</a>

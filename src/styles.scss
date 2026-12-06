@@ -1,17 +1,19 @@
+/* Same base tokens as house-display — overall size comes from --display-scale zoom */
 :root {
   --accent: #76d7c4;
   --accent-2: #4dd0e1;
   --gold: #f4d03f;
-  --text: #fff7e8;
-  --text-dim: rgba(255, 247, 232, 0.82);
-  --text-faint: rgba(255, 247, 232, 0.6);
-  --card-bg: linear-gradient(160deg, rgba(244, 208, 63, 0.1), rgba(20, 14, 10, 0.82));
-  --card-border: rgba(244, 208, 63, 0.28);
+  --gold-dim: #c9a227;
+  --text: #eaf6ff;
+  --text-dim: rgba(234, 246, 255, 0.82);
+  --text-faint: rgba(234, 246, 255, 0.6);
+  --card-bg: linear-gradient(160deg, rgba(63, 182, 236, 0.14), rgba(8, 22, 36, 0.78));
+  --card-border: rgba(118, 215, 196, 0.35);
   --card-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
   --radius: 12px;
-  --card-width: 280px;
-  --weather-wide: 400px;
-  --forecast-width: 280px;
+  --card-width: 300px;
+  --weather-wide: 520px;
+  --forecast-width: 300px;
 }
 
 * {
@@ -21,8 +23,9 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
-  background: #0b0907;
+  width: 100%;
+  height: 100%;
+  background: #000;
   color: var(--text);
   font-family: "Roboto Condensed", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   text-shadow:
@@ -30,9 +33,9 @@ body {
     0 0 10px rgba(0, 0, 0, 0.5);
 }
 
+html,
 body {
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .panel {
@@ -49,7 +52,7 @@ body {
 
 .panel h2 {
   margin: 0 0 8px;
-  color: var(--gold);
+  color: var(--accent-2);
   font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;

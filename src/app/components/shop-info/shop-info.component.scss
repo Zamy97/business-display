@@ -9,9 +9,11 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 8px 10px;
-  border-radius: 14px;
-  background: linear-gradient(160deg, rgba(244, 208, 63, 0.08), rgba(20, 14, 10, 0.55));
-  border: 1px solid rgba(244, 208, 63, 0.22);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
 }
 
 .shop-name {

@@ -6,29 +6,34 @@
 
 .stage {
   height: 100dvh;
-  background: #0b0907;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: 100vw;
+  background: #000;
   overflow: hidden;
+  position: relative;
 }
 
+/*
+ * Same scale idea as house-display (--display-scale), but fill with transform.
+ * Some Pi Chromium builds leave CSS zoom letterboxed; transform always covers the TV.
+ */
 .mirror {
   --display-scale: 1.4;
-  --side-width: 260px;
-  position: relative;
+  --card-width: 300px;
+  position: absolute;
+  top: 0;
+  left: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  row-gap: 10px;
-  padding: 12px 16px;
+  row-gap: 8px;
+  padding: 14px 18px 12px;
   box-sizing: border-box;
-  background: #0b0907;
+  background: #000;
   overflow: hidden;
-  zoom: var(--display-scale);
   width: calc(100vw / var(--display-scale));
-  max-width: none;
   height: calc(100dvh / var(--display-scale));
-  max-height: calc(100dvh / var(--display-scale));
+  transform: scale(var(--display-scale));
+  transform-origin: 0 0;
+  zoom: 1;
 }
 
 app-weather-effects {
@@ -44,14 +49,14 @@ app-weather-effects {
   right: 12px;
   z-index: 5;
   opacity: 0.18;
-  color: #fff7e8;
+  color: var(--text);
   text-decoration: none;
   font-size: 1.1rem;
 }
 
 .manage-fab:hover {
   opacity: 0.9;
-  color: #f4d03f;
+  color: var(--gold);
 }
 
 .region.top {
@@ -61,23 +66,23 @@ app-weather-effects {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
   overflow: hidden;
 }
 
 .region.top-left {
-  width: var(--side-width);
-  flex: 0 0 var(--side-width);
+  width: var(--card-width);
+  flex: 0 0 var(--card-width);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   min-height: 0;
   overflow: hidden;
 }
 
 .region.top-right {
   flex: 0 1 auto;
-  max-width: var(--weather-wide, 400px);
+  max-width: var(--weather-wide);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -93,16 +98,34 @@ app-weather-effects {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  height: 100%;
+}
+
+.region.top-right ::ng-deep .current {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.region.top-right ::ng-deep .meta {
+  margin-top: auto;
+}
+
+.region.top-right ::ng-deep .hero {
+  margin-bottom: auto;
 }
 
 .region.bottom-bar {
   position: relative;
   z-index: 2;
-  min-height: 0;
+  width: 100%;
+  margin: 0 auto;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  justify-content: stretch;
 }
 
 .region.bottom-bar app-promo {
@@ -114,12 +137,14 @@ app-weather-effects {
 }
 
 .shop-meta {
-  margin-top: auto;
+  margin-top: 6px;
   flex: 0 0 auto;
+  min-height: 0;
 }
 
-/* ── Vertical (tall / portrait) — same as house-display ── */
+/* ── Vertical (tall / portrait) — same shell as house-display ── */
 .mirror[data-orientation='vertical'] {
+  /* Side modules keep their height; deal image uses the leftover space */
   grid-template-rows: min-content minmax(0, 1fr);
 }
 
@@ -130,34 +155,56 @@ app-weather-effects {
   overflow: hidden;
 }
 
-.mirror[data-orientation='vertical'] .region.top-left {
-  --side-width: 240px;
-  width: var(--side-width);
-  flex-basis: var(--side-width);
-}
-
-.mirror[data-orientation='vertical'] .region.top-right {
-  max-width: min(360px, 48vw);
-}
-
 .mirror[data-orientation='vertical'] .region.bottom-bar {
   width: 100%;
+  min-height: 0;
 }
 
+/* Keep shop block compact so the deal hero can grow (no scrollbar) */
 .mirror[data-orientation='vertical'] .shop-meta {
-  max-height: 210px;
-  overflow: auto;
+  max-height: none;
+  overflow: hidden;
 }
 
-/* ── Horizontal (wide) — deal center, sides on top row ── */
+.mirror[data-orientation='vertical'] .shop-meta ::ng-deep {
+  .shop-info {
+    gap: 6px;
+    padding: 6px 8px 8px;
+  }
+
+  .shop-name {
+    font-size: 0.88rem;
+  }
+
+  .shop-tag,
+  .shop-line,
+  .dim,
+  .hours-row,
+  .qr-copy p,
+  .ig p {
+    font-size: 0.7rem;
+  }
+
+  .qr-block img {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* Prefer deal space: if the top stack is huge, clip it instead of crushing the promo */
+.mirror[data-orientation='vertical'] .region.top {
+  max-height: 52%;
+}
+
+/* ── Horizontal (wide) — business difference: deal is the center column ── */
 .mirror[data-orientation='horizontal'] {
-  padding: 10px 16px;
+  padding: 10px 22px 10px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr);
-  column-gap: 14px;
-  row-gap: 12px;
-  align-items: start;
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 0;
+  align-items: stretch;
 }
 
 .mirror[data-orientation='horizontal'] .region.top {
@@ -165,24 +212,24 @@ app-weather-effects {
 }
 
 .mirror[data-orientation='horizontal'] .region.top-left {
-  --side-width: 250px;
+  --card-width: 260px;
   grid-column: 1;
-  grid-row: 1 / -1;
-  width: var(--side-width);
-  flex-basis: var(--side-width);
+  grid-row: 1;
+  width: 260px;
+  flex-basis: 260px;
   align-self: stretch;
   height: 100%;
   max-height: 100%;
   position: relative;
   z-index: 2;
   overflow: hidden;
-  background: #0b0907;
+  background: #000;
 }
 
 .mirror[data-orientation='horizontal'] .region.top-right {
   grid-column: 3;
-  grid-row: 1 / -1;
-  max-width: 340px;
+  grid-row: 1;
+  max-width: 520px;
   margin-left: 0;
   align-self: stretch;
   height: 100%;
@@ -190,16 +237,30 @@ app-weather-effects {
   position: relative;
   z-index: 2;
   overflow: hidden;
-  background: #0b0907;
+  background: #000;
 }
 
 .mirror[data-orientation='horizontal'] .region.bottom-bar {
   grid-column: 2;
-  grid-row: 1 / -1;
+  grid-row: 1;
   z-index: 2;
   width: 100%;
   height: 100%;
   min-height: 0;
+  margin: 0;
   align-self: stretch;
   justify-self: stretch;
+}
+
+.mirror[data-orientation='horizontal'] .shop-meta {
+  margin-top: auto;
+  max-height: 42%;
+  overflow: hidden;
+}
+
+.mirror[data-orientation='horizontal'] .shop-meta ::ng-deep {
+  .qr-block img {
+    width: 64px;
+    height: 64px;
+  }
 }
