@@ -1,15 +1,22 @@
-/* Same base tokens as house-display — overall size comes from --display-scale */
+/* Sunspire theme — cream + espresso brown from sunspirecoffee.com */
 :root {
-  --accent: #76d7c4;
-  --accent-2: #4dd0e1;
-  --gold: #f4d03f;
-  --gold-dim: #c9a227;
-  --text: #eaf6ff;
-  --text-dim: rgba(234, 246, 255, 0.82);
-  --text-faint: rgba(234, 246, 255, 0.6);
-  --card-bg: linear-gradient(160deg, rgba(63, 182, 236, 0.14), rgba(8, 22, 36, 0.78));
-  --card-border: rgba(118, 215, 196, 0.35);
-  --card-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --bg: #fff7e6;
+  --bg-deep: #f3e6cf;
+  --brown: #69492b;
+  --brown-deep: #593a1c;
+  --brown-soft: #8a5c2f;
+  --cream: #fff7e6;
+  --cream-hot: #ffecd0;
+  --accent: var(--brown-soft);
+  --accent-2: var(--brown);
+  --gold: #956230;
+  --gold-dim: #69492b;
+  --text: #202020;
+  --text-dim: rgba(32, 32, 32, 0.78);
+  --text-faint: rgba(32, 32, 32, 0.55);
+  --card-bg: linear-gradient(160deg, rgba(255, 252, 249, 0.92), rgba(255, 236, 208, 0.78));
+  --card-border: rgba(105, 73, 43, 0.28);
+  --card-shadow: 0 8px 22px rgba(89, 58, 28, 0.12);
   --radius: 12px;
   --card-width: 300px;
   --weather-wide: 520px;
@@ -24,12 +31,10 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: #000;
+  background: var(--bg);
   color: var(--text);
   font-family: "Roboto Condensed", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.9),
-    0 0 10px rgba(0, 0, 0, 0.5);
+  text-shadow: none;
 }
 
 /* Manage must scroll on phones (portrait + landscape). Kiosk locks overflow on its own :host. */
@@ -52,7 +57,7 @@ body {
 
 .panel h2 {
   margin: 0 0 8px;
-  color: var(--accent-2);
+  color: var(--brown);
   font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;

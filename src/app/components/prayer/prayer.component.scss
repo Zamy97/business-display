@@ -36,13 +36,13 @@ td:first-child {
 }
 
 tr.current td {
-  color: var(--gold) !important;
+  color: var(--brown-deep) !important;
   font-weight: 600;
   font-size: 1.08em;
-  background: rgba(244, 208, 63, 0.14);
-  text-shadow: 0 0 8px rgba(244, 208, 63, 0.35);
+  background: rgba(105, 73, 43, 0.12);
+  text-shadow: none;
 }
 
 tr.current td:first-child {
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid var(--brown);
 }

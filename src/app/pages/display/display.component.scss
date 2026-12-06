@@ -7,7 +7,7 @@
 .stage {
   height: 100dvh;
   width: 100vw;
-  background: #000;
+  background: var(--bg, #fff7e6);
   overflow: hidden;
   position: relative;
 }
@@ -27,7 +27,7 @@
   row-gap: 8px;
   padding: 14px 18px 12px;
   box-sizing: border-box;
-  background: #000;
+  background: var(--bg, #fff7e6);
   overflow: hidden;
   width: calc(100vw / var(--display-scale));
   height: calc(100dvh / var(--display-scale));
@@ -223,7 +223,7 @@ app-weather-effects {
   position: relative;
   z-index: 2;
   overflow: hidden;
-  background: #000;
+  background: transparent;
 }
 
 .mirror[data-orientation='horizontal'] .region.top-right {
@@ -237,7 +237,7 @@ app-weather-effects {
   position: relative;
   z-index: 2;
   overflow: hidden;
-  background: #000;
+  background: transparent;
 }
 
 .mirror[data-orientation='horizontal'] .region.bottom-bar {

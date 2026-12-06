@@ -19,14 +19,14 @@
 }
 
 .time {
-  color: #fff;
+  color: var(--brown-deep, #593a1c);
   font-weight: 700;
   font-size: 3.6rem;
   line-height: 1;
   letter-spacing: 0;
   text-transform: lowercase;
   white-space: nowrap;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-shadow: none;
 }
 
 .secs {

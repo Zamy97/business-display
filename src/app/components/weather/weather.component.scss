@@ -50,7 +50,7 @@
 
 .current .section-title {
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(234, 246, 255, 0.22);
+  border-bottom: 1px solid rgba(105, 73, 43, 0.18);
 }
 
 .forecast .section-title {
@@ -127,7 +127,7 @@
   margin-right: 0;
   margin-top: 8px;
   padding: 10px 0 4px 4px;
-  border-top: 1px solid rgba(234, 246, 255, 0.22);
+  border-top: 1px solid rgba(105, 73, 43, 0.18);
   box-sizing: border-box;
 }
 
@@ -155,7 +155,7 @@
   right: 0;
   top: -8px;
   height: 1px;
-  background: rgba(234, 246, 255, 0.22);
+  background: rgba(105, 73, 43, 0.18);
 }
 
 .tile {
@@ -178,7 +178,7 @@
   bottom: 6px;
   right: -7px;
   width: 1px;
-  background: rgba(234, 246, 255, 0.28);
+  background: rgba(105, 73, 43, 0.22);
   pointer-events: none;
 }
 
@@ -190,7 +190,7 @@
   top: -7px;
   width: calc(200% + 14px);
   height: 1px;
-  background: rgba(234, 246, 255, 0.22);
+  background: rgba(105, 73, 43, 0.18);
   pointer-events: none;
 }
 
