@@ -2,21 +2,23 @@
   @if (weather; as w) {
     <section class="current">
       <h2 class="section-title">Current Weather{{ w.city ? ' ' + w.city : '' }}</h2>
-      <div class="meta">
-        <span class="meta-item">
-          <img class="wi" [src]="extraIcon('wind')" alt="" />
-          {{ w.windSpeed }} {{ w.windDir }}
-        </span>
-        <span class="meta-item">
-          <img class="wi" [src]="extraIcon(w.sunLabel === 'sunset' ? 'sunset' : 'sunrise')" alt="" />
-          {{ w.sunTime }}
-        </span>
-      </div>
-      <div class="hero">
-        <img class="hero-icon" [src]="currentIcon(w.icon)" [alt]="w.description" />
-        <div class="hero-temps">
-          <div class="temp">{{ w.temp | number: '1.0-1' }}°{{ w.unitsLabel }}</div>
-          <div class="feels">Feels like {{ w.feelsLike }}°{{ w.unitsLabel }}</div>
+      <div class="current-body">
+        <div class="meta">
+          <span class="meta-item">
+            <img class="wi" [src]="extraIcon('wind')" alt="" />
+            {{ w.windSpeed }} {{ w.windDir }}
+          </span>
+          <span class="meta-item">
+            <img class="wi" [src]="extraIcon(w.sunLabel === 'sunset' ? 'sunset' : 'sunrise')" alt="" />
+            {{ w.sunTime }}
+          </span>
+        </div>
+        <div class="hero">
+          <img class="hero-icon" [src]="currentIcon(w.icon)" [alt]="w.description" />
+          <div class="hero-temps">
+            <div class="temp">{{ w.temp | number: '1.0-1' }}°{{ w.unitsLabel }}</div>
+            <div class="feels">Feels like {{ w.feelsLike }}°{{ w.unitsLabel }}</div>
+          </div>
         </div>
       </div>
     </section>
