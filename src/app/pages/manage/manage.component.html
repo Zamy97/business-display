@@ -1,9 +1,9 @@
-<div class="page" [class.composer-open]="composerOpen">
+<div class="page" [class.composer-open]="composerOpen" [class.unlocked]="unlocked()">
   <header class="top">
-    <div>
+    <div class="top-copy">
       <p class="eyebrow">Staff manage</p>
       <h1>{{ shop().name }}</h1>
-      <p class="sub">Post deals to the TV like an Instagram story.</p>
+      <p class="sub">Post deals and tune what customers see on the TV.</p>
     </div>
     <div class="top-actions">
       <a class="btn ghost" [routerLink]="['/', shopId]">View TV</a>
@@ -12,6 +12,14 @@
       }
     </div>
   </header>
+
+  <input
+    #picker
+    class="sr-only"
+    type="file"
+    accept="image/jpeg,image/png,image/webp,image/gif"
+    (change)="onComposerFile($event)"
+  />
 
   @if (!unlocked()) {
     <section class="card pin-card">
@@ -38,461 +46,499 @@
       <button type="button" [class.active]="tab === 'screen'" (click)="setTab('screen')">Screen</button>
     </nav>
 
-    <input
-      #picker
-      class="sr-only"
-      type="file"
-      accept="image/jpeg,image/png,image/webp,image/gif"
-      (change)="onComposerFile($event)"
-    />
+    <div class="workspace" [attr.data-tab]="tab">
+      @if (tab === 'deals') {
+        <section class="deals-shell">
+          <div class="deals-toolbar">
+            <button
+              type="button"
+              class="story-cta"
+              (click)="openComposerPicker(picker)"
+              [disabled]="busy()"
+            >
+              <strong>Post a deal</strong>
+              <span>Photo or library → live on the TV</span>
+            </button>
 
-    @if (tab === 'deals') {
-      <section class="card live-card">
-        <div class="section-head">
-          <div>
-            <h2>On the TV now</h2>
-            <p class="hint">What customers are seeing.</p>
-          </div>
-        </div>
-        @if (liveDeal(); as live) {
-          <div class="live-now">
-            <img [src]="live.url" [alt]="live.caption || 'Live deal'" />
-            <div>
-              <span class="badge">Live</span>
-              <p class="deal-caption">{{ live.caption || 'No caption' }}</p>
-            </div>
-          </div>
-        } @else {
-          <div class="empty soft">Nothing live yet. Post a deal below.</div>
-        }
-      </section>
-
-      <button
-        type="button"
-        class="story-cta"
-        (click)="openComposerPicker(picker)"
-        [disabled]="busy()"
-      >
-        <strong>Post a deal</strong>
-        <span>Take a photo or choose from your library</span>
-      </button>
-
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Saved deals</h2>
-            <p class="hint">{{ shop().media.length }} total</p>
-          </div>
-          @if (shop().media.length > 1) {
-            <button type="button" class="btn ghost sm" (click)="activateAll()">Rotate all</button>
-          }
-        </div>
-
-        @if (!shop().media.length) {
-          <div class="empty">No deals yet.</div>
-        }
-
-        <div class="deal-list">
-          @for (item of shop().media; track item.id) {
-            <article class="deal" [class.active]="item.active">
-              <img [src]="item.url" [alt]="item.caption || 'Deal'" />
-              <div class="deal-body">
-                <div class="deal-top">
-                  <div class="badges">
-                    @if (item.active) {
-                      <span class="badge">On TV</span>
-                    }
-                    @if (scheduleStatus(item); as status) {
-                      <span class="badge muted">{{ status }}</span>
-                    }
-                  </div>
-                  <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
-                </div>
-
-                <div class="deal-actions">
-                  @if (!item.active) {
-                    <button type="button" class="btn primary sm" (click)="activate(item)">Show on TV</button>
-                  }
-                  <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
-                    {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
+            <div class="deals-summary">
+              <div class="stat on">
+                <strong>{{ activeDeals().length }}</strong>
+                <span>On TV</span>
+              </div>
+              <div class="stat off">
+                <strong>{{ inactiveDeals().length }}</strong>
+                <span>Off TV</span>
+              </div>
+              <div class="summary-actions">
+                @if (shop().media.length > 1) {
+                  <button type="button" class="btn ghost sm" (click)="activateAll()" [disabled]="busy()">
+                    Rotate all
                   </button>
-                  <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
-                </div>
-
-                @if (expandedDealId === item.id) {
-                  <div class="deal-edit">
-                    <button
-                      type="button"
-                      class="btn ghost wide-sm"
-                      (click)="openComposerPicker(picker, item.id)"
-                    >
-                      Change photo
-                    </button>
-
-                    <label class="field">
-                      <span class="label">Caption</span>
-                      <input
-                        class="control"
-                        type="text"
-                        [name]="'caption-' + item.id"
-                        [(ngModel)]="editDraft[item.id].caption"
-                        maxlength="120"
-                        placeholder="Optional caption"
-                      />
-                    </label>
-
-                    <div class="chip-row" role="group" aria-label="Schedule">
-                      <button
-                        type="button"
-                        class="chip"
-                        [class.active]="editDraft[item.id].preset === 'now'"
-                        (click)="setEditPreset(item, 'now')"
-                      >
-                        Now
-                      </button>
-                      <button
-                        type="button"
-                        class="chip"
-                        [class.active]="editDraft[item.id].preset === 'today'"
-                        (click)="setEditPreset(item, 'today')"
-                      >
-                        Today only
-                      </button>
-                      <button
-                        type="button"
-                        class="chip"
-                        [class.active]="editDraft[item.id].preset === 'weekend'"
-                        (click)="setEditPreset(item, 'weekend')"
-                      >
-                        This weekend
-                      </button>
-                      <button
-                        type="button"
-                        class="chip"
-                        [class.active]="editDraft[item.id].preset === 'custom'"
-                        (click)="setEditPreset(item, 'custom')"
-                      >
-                        Custom
-                      </button>
-                    </div>
-
-                    @if (editDraft[item.id].preset === 'custom') {
-                      <div class="timing-grid">
-                        <label class="field">
-                          <span class="label">From</span>
-                          <input
-                            class="control"
-                            type="datetime-local"
-                            [name]="'start-' + item.id"
-                            [(ngModel)]="editDraft[item.id].startsAt"
-                          />
-                        </label>
-                        <label class="field">
-                          <span class="label">Until</span>
-                          <input
-                            class="control"
-                            type="datetime-local"
-                            [name]="'end-' + item.id"
-                            [(ngModel)]="editDraft[item.id].endsAt"
-                          />
-                        </label>
-                      </div>
-                    }
-
-                    <div class="inline-actions">
-                      <button type="button" class="btn primary sm" (click)="saveDeal(item)" [disabled]="busy()">
-                        Save changes
-                      </button>
-                      <button type="button" class="linkish" (click)="clearSchedule(item)" [disabled]="busy()">
-                        Clear schedule
-                      </button>
-                    </div>
-                  </div>
+                  <button type="button" class="btn ghost sm" (click)="deactivateAll()" [disabled]="busy()">
+                    Take all off
+                  </button>
                 }
               </div>
-            </article>
-          }
-        </div>
-      </section>
-    }
-
-    @if (tab === 'shop') {
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Business details</h2>
-            <p class="hint">Shown on the left side of the TV.</p>
-          </div>
-        </div>
-
-        <label class="field">
-          <span class="label">Shop name</span>
-          <input class="control" type="text" [(ngModel)]="draft.name" name="name" />
-        </label>
-        <label class="field">
-          <span class="label">Tagline</span>
-          <input class="control" type="text" [(ngModel)]="draft.tagline" name="tagline" />
-        </label>
-        <label class="field">
-          <span class="label">Address</span>
-          <input class="control" type="text" [(ngModel)]="draft.address" name="address" />
-        </label>
-        <label class="field">
-          <span class="label">Phone</span>
-          <input class="control" type="tel" [(ngModel)]="draft.phone" name="phone" />
-        </label>
-      </section>
-
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Store hours</h2>
-            <p class="hint">Example: Mon–Fri and 6 AM – 7 PM.</p>
-          </div>
-        </div>
-
-        <div class="hours-list">
-          @for (row of draft.hours; track $index) {
-            <div class="hours-edit">
-              <label class="field compact">
-                <span class="label">Days</span>
-                <input
-                  class="control"
-                  type="text"
-                  [(ngModel)]="row.label"
-                  [name]="'hoursLabel' + $index"
-                  placeholder="Mon–Fri"
-                />
-              </label>
-              <label class="field compact">
-                <span class="label">Open hours</span>
-                <input
-                  class="control"
-                  type="text"
-                  [(ngModel)]="row.value"
-                  [name]="'hoursValue' + $index"
-                  placeholder="6 AM – 7 PM"
-                />
-              </label>
-              <button
-                type="button"
-                class="btn ghost icon"
-                (click)="removeHoursRow($index)"
-                aria-label="Remove hours line"
-              >
-                Remove
-              </button>
             </div>
-          }
-        </div>
-        <button type="button" class="btn ghost sm" (click)="addHoursRow()">+ Add hours line</button>
-      </section>
 
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Google reviews &amp; Instagram</h2>
-            <p class="hint">Customers scan the QR / follow the handle on the TV.</p>
+            <aside class="live-preview card">
+              <div class="section-head tight">
+                <div>
+                  <h2>Live preview</h2>
+                  <p class="hint">What customers see right now.</p>
+                </div>
+              </div>
+              @if (liveDeal(); as live) {
+                <div class="live-frame">
+                  <img [src]="live.url" [alt]="live.caption || 'Live deal'" />
+                  <div class="live-meta">
+                    <span class="badge">Live</span>
+                    <p class="deal-caption">{{ live.caption || 'No caption' }}</p>
+                  </div>
+                </div>
+              } @else {
+                <div class="empty soft">Nothing live. Tap a deal card → Show on TV.</div>
+              }
+            </aside>
           </div>
-        </div>
 
-        <label class="field">
-          <span class="label">Google review link</span>
-          <input
-            class="control"
-            type="url"
-            [(ngModel)]="draft.googleReviewUrl"
-            name="googleReviewUrl"
-            placeholder="Paste the link from Google Business"
-          />
-        </label>
-        <p class="tip">Tip: Google Business Profile → Ask for reviews → copy that link.</p>
-        <label class="field">
-          <span class="label">Instagram username</span>
-          <div class="prefix-input">
-            <span class="prefix">&#64;</span>
-            <input
-              class="control"
-              type="text"
-              [(ngModel)]="draft.instagramHandle"
-              name="instagramHandle"
-              placeholder="yourshop"
-              autocomplete="off"
-            />
+          <div class="deal-board">
+            <section class="deal-column on">
+              <header class="column-head">
+                <div>
+                  <h2>On the TV</h2>
+                  <p class="hint">{{ activeDeals().length }} active · green border</p>
+                </div>
+              </header>
+              <div class="column-body">
+                @if (!activeDeals().length) {
+                  <div class="empty">No active deals.</div>
+                }
+                @for (item of activeDeals(); track item.id) {
+                  <article class="deal-card active" [class.editing]="expandedDealId === item.id">
+                    <div class="deal-media">
+                      <img [src]="item.url" [alt]="item.caption || 'Deal'" />
+                      <div class="status-row">
+                        <span class="badge">On TV</span>
+                        @if (scheduleStatus(item); as status) {
+                          <span class="badge muted">{{ status }}</span>
+                        }
+                      </div>
+                    </div>
+                    <div class="deal-card-body">
+                      <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
+                      <div class="deal-actions">
+                        <button type="button" class="btn ghost sm" (click)="deactivate(item)" [disabled]="busy()">
+                          Take off
+                        </button>
+                        <button type="button" class="btn ghost sm" (click)="showOnly(item)" [disabled]="busy()">
+                          Only this
+                        </button>
+                        <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
+                          {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
+                        </button>
+                        <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
+                      </div>
+                      @if (expandedDealId === item.id) {
+                        <ng-container *ngTemplateOutlet="dealEditor; context: { $implicit: item }" />
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
+
+            <section class="deal-column off">
+              <header class="column-head">
+                <div>
+                  <h2>Off the TV</h2>
+                  <p class="hint">{{ inactiveDeals().length }} saved · ready to show</p>
+                </div>
+              </header>
+              <div class="column-body">
+                @if (!inactiveDeals().length) {
+                  <div class="empty">No saved deals waiting.</div>
+                }
+                @for (item of inactiveDeals(); track item.id) {
+                  <article class="deal-card" [class.editing]="expandedDealId === item.id">
+                    <div class="deal-media">
+                      <img [src]="item.url" [alt]="item.caption || 'Deal'" />
+                      <div class="status-row">
+                        <span class="badge muted">Off</span>
+                        @if (scheduleStatus(item); as status) {
+                          <span class="badge muted">{{ status }}</span>
+                        }
+                      </div>
+                    </div>
+                    <div class="deal-card-body">
+                      <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
+                      <div class="deal-actions">
+                        <button type="button" class="btn primary sm" (click)="activate(item)" [disabled]="busy()">
+                          Show on TV
+                        </button>
+                        <button type="button" class="btn ghost sm" (click)="showOnly(item)" [disabled]="busy()">
+                          Only this
+                        </button>
+                        <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
+                          {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
+                        </button>
+                        <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
+                      </div>
+                      @if (expandedDealId === item.id) {
+                        <ng-container *ngTemplateOutlet="dealEditor; context: { $implicit: item }" />
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
           </div>
-        </label>
-      </section>
-
-      <div class="save-row">
-        <button type="button" class="btn ghost wide" (click)="saveShopInfo(false)" [disabled]="busy()">
-          Save
-        </button>
-        <button type="button" class="btn primary wide" (click)="saveShopInfo(true)" [disabled]="busy()">
-          Save &amp; return
-        </button>
-      </div>
-    }
-
-    @if (tab === 'screen') {
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Display</h2>
-            <p class="hint">Same size and layout options as house-display.</p>
-          </div>
-        </div>
-        <label class="field">
-          <span class="label">Display size</span>
-          <select class="control" name="displayScale" [(ngModel)]="draft.displayScale">
-            @for (opt of scaleOptions; track opt.value) {
-              <option [ngValue]="opt.value">{{ opt.label }}</option>
-            }
-          </select>
-        </label>
-        <label class="field">
-          <span class="label">Screen layout</span>
-          <select class="control" name="orientation" [(ngModel)]="draft.orientation">
-            @for (opt of orientationOptions; track opt.value) {
-              <option [ngValue]="opt.value">{{ opt.label }}</option>
-            }
-          </select>
-        </label>
-        <label class="field">
-          <span class="label">Clock format</span>
-          <select class="control" name="timeFormat" [(ngModel)]="draft.timeFormat">
-            <option [ngValue]="12">12-hour</option>
-            <option [ngValue]="24">24-hour</option>
-          </select>
-        </label>
-        <p class="tip">
-          Compact fits more on a close screen. TV / Large TV is better from across the room. Wide screens cap size at
-          Comfortable so side panels stay readable.
-        </p>
-      </section>
-
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Prayer times</h2>
-            <p class="hint">Method and location used for the salah table on the TV.</p>
-          </div>
-        </div>
-        <div class="coords">
-          <label class="field">
-            <span class="label">Method</span>
-            <select class="control" name="prayerMethod" [(ngModel)]="draft.prayerMethod">
-              <option value="ISNA">ISNA</option>
-              <option value="MWL">MWL</option>
-              <option value="Egypt">Egypt</option>
-              <option value="Makkah">Makkah</option>
-              <option value="Karachi">Karachi</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="label">Asr</span>
-            <select class="control" name="asr" [(ngModel)]="draft.asr">
-              <option value="Hanafi">Hanafi</option>
-              <option value="Standard">Standard</option>
-            </select>
-          </label>
-        </div>
-        <div class="coords">
-          <label class="field">
-            <span class="label">Latitude</span>
-            <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lat" name="lat" />
-          </label>
-          <label class="field">
-            <span class="label">Longitude</span>
-            <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lon" name="lon" />
-          </label>
-        </div>
-        <label class="toggle">
-          <input type="checkbox" [(ngModel)]="draft.prayerShowSunrise" name="sunrise" />
-          Show Sunrise
-        </label>
-      </section>
-
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>What’s on the TV</h2>
-            <p class="hint">Turn sections on or off.</p>
-          </div>
-        </div>
-        <div class="toggles">
-          <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label>
-          <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label>
-          <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label>
-          <label class="toggle"
-            ><input type="checkbox" [(ngModel)]="draft.modules.worldClocks" name="mWorld" /> World clocks</label
-          >
-          <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.hours" name="mHours" /> Hours</label>
-          <label class="toggle"
-            ><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Review QR &amp; Instagram</label
-          >
-          <label class="toggle"
-            ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> Weather effects</label
-          >
-        </div>
-      </section>
-
-      <button type="button" class="linkish" (click)="showAdvanced = !showAdvanced">
-        {{ showAdvanced ? 'Hide advanced' : 'Advanced settings' }}
-      </button>
-
-      @if (showAdvanced) {
-        <section class="card">
-          <div class="section-head">
-            <div>
-              <h2>Deal rotation</h2>
-              <p class="hint">When more than one deal is active.</p>
-            </div>
-          </div>
-          <label class="field">
-            <span class="label">Seconds per image</span>
-            <input
-              class="control narrow"
-              type="number"
-              min="0"
-              max="600"
-              name="rotateSeconds"
-              [(ngModel)]="rotateSecondsDraft"
-            />
-          </label>
-          <p class="tip">Use 0 to keep only the first active deal on screen.</p>
-        </section>
-
-        <section class="card">
-          <div class="section-head">
-            <div>
-              <h2>Weather</h2>
-              <p class="hint">Only if Weather is turned on.</p>
-            </div>
-          </div>
-          <label class="field">
-            <span class="label">OpenWeather API key</span>
-            <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
-          </label>
-          <label class="field">
-            <span class="label">Units</span>
-            <select class="control" name="weatherUnits" [(ngModel)]="draft.weatherUnits">
-              <option value="imperial">°F / mph</option>
-              <option value="metric">°C / m/s</option>
-            </select>
-          </label>
         </section>
       }
 
-      <div class="save-row">
-        <button type="button" class="btn ghost wide" (click)="saveScreen(false)" [disabled]="busy()">
-          Save
+      @if (tab === 'shop') {
+        <div class="settings-grid">
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>Business details</h2>
+                <p class="hint">Shown on the left side of the TV.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span class="label">Shop name</span>
+              <input class="control" type="text" [(ngModel)]="draft.name" name="name" />
+            </label>
+            <label class="field">
+              <span class="label">Tagline</span>
+              <input class="control" type="text" [(ngModel)]="draft.tagline" name="tagline" />
+            </label>
+            <label class="field">
+              <span class="label">Address</span>
+              <input class="control" type="text" [(ngModel)]="draft.address" name="address" />
+            </label>
+            <label class="field">
+              <span class="label">Phone</span>
+              <input class="control" type="tel" [(ngModel)]="draft.phone" name="phone" />
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>Store hours</h2>
+                <p class="hint">Example: Mon–Fri · 6 AM – 7 PM</p>
+              </div>
+            </div>
+            <div class="hours-list">
+              @for (row of draft.hours; track $index) {
+                <div class="hours-edit">
+                  <label class="field compact">
+                    <span class="label">Days</span>
+                    <input
+                      class="control"
+                      type="text"
+                      [(ngModel)]="row.label"
+                      [name]="'hoursLabel' + $index"
+                      placeholder="Mon–Fri"
+                    />
+                  </label>
+                  <label class="field compact">
+                    <span class="label">Open hours</span>
+                    <input
+                      class="control"
+                      type="text"
+                      [(ngModel)]="row.value"
+                      [name]="'hoursValue' + $index"
+                      placeholder="6 AM – 7 PM"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    class="btn ghost icon"
+                    (click)="removeHoursRow($index)"
+                    aria-label="Remove hours line"
+                  >
+                    Remove
+                  </button>
+                </div>
+              }
+            </div>
+            <button type="button" class="btn ghost sm" (click)="addHoursRow()">+ Add hours line</button>
+          </section>
+
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>Reviews &amp; Instagram</h2>
+                <p class="hint">QR + handle on the TV.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span class="label">Google review link</span>
+              <input
+                class="control"
+                type="url"
+                [(ngModel)]="draft.googleReviewUrl"
+                name="googleReviewUrl"
+                placeholder="Paste the link from Google Business"
+              />
+            </label>
+            <label class="field">
+              <span class="label">Instagram username</span>
+              <div class="prefix-input">
+                <span class="prefix">&#64;</span>
+                <input
+                  class="control"
+                  type="text"
+                  [(ngModel)]="draft.instagramHandle"
+                  name="instagramHandle"
+                  placeholder="yourshop"
+                  autocomplete="off"
+                />
+              </div>
+            </label>
+          </section>
+
+          <div class="save-row settings-save">
+            <button type="button" class="btn ghost wide" (click)="saveShopInfo(false)" [disabled]="busy()">
+              Save
+            </button>
+            <button type="button" class="btn primary wide" (click)="saveShopInfo(true)" [disabled]="busy()">
+              Save &amp; return
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (tab === 'screen') {
+        <div class="settings-grid screen-grid">
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>Display</h2>
+                <p class="hint">Size and layout for the TV.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span class="label">Display size</span>
+              <select class="control" name="displayScale" [(ngModel)]="draft.displayScale">
+                @for (opt of scaleOptions; track opt.value) {
+                  <option [ngValue]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Screen layout</span>
+              <select class="control" name="orientation" [(ngModel)]="draft.orientation">
+                @for (opt of orientationOptions; track opt.value) {
+                  <option [ngValue]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Clock format</span>
+              <select class="control" name="timeFormat" [(ngModel)]="draft.timeFormat">
+                <option [ngValue]="12">12-hour</option>
+                <option [ngValue]="24">24-hour</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>Prayer times</h2>
+                <p class="hint">Method and location for the salah table.</p>
+              </div>
+            </div>
+            <div class="coords">
+              <label class="field">
+                <span class="label">Method</span>
+                <select class="control" name="prayerMethod" [(ngModel)]="draft.prayerMethod">
+                  <option value="ISNA">ISNA</option>
+                  <option value="MWL">MWL</option>
+                  <option value="Egypt">Egypt</option>
+                  <option value="Makkah">Makkah</option>
+                  <option value="Karachi">Karachi</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="label">Asr</span>
+                <select class="control" name="asr" [(ngModel)]="draft.asr">
+                  <option value="Hanafi">Hanafi</option>
+                  <option value="Standard">Standard</option>
+                </select>
+              </label>
+            </div>
+            <div class="coords">
+              <label class="field">
+                <span class="label">Latitude</span>
+                <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lat" name="lat" />
+              </label>
+              <label class="field">
+                <span class="label">Longitude</span>
+                <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lon" name="lon" />
+              </label>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" [(ngModel)]="draft.prayerShowSunrise" name="sunrise" />
+              Show Sunrise
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>What’s on the TV</h2>
+                <p class="hint">Turn sections on or off.</p>
+              </div>
+            </div>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.clock" name="mClock" /> Clock</label>
+              <label class="toggle"
+                ><input type="checkbox" [(ngModel)]="draft.modules.prayer" name="mPrayer" /> Prayer</label
+              >
+              <label class="toggle"
+                ><input type="checkbox" [(ngModel)]="draft.modules.weather" name="mWeather" /> Weather</label
+              >
+              <label class="toggle"
+                ><input type="checkbox" [(ngModel)]="draft.modules.worldClocks" name="mWorld" /> World clocks</label
+              >
+              <label class="toggle"><input type="checkbox" [(ngModel)]="draft.modules.hours" name="mHours" /> Hours</label>
+              <label class="toggle"
+                ><input type="checkbox" [(ngModel)]="draft.modules.social" name="mSocial" /> Review QR &amp;
+                Instagram</label
+              >
+              <label class="toggle"
+                ><input type="checkbox" [(ngModel)]="draft.weatherEffects" name="mFx" /> Weather effects</label
+              >
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-head tight">
+              <div>
+                <h2>Advanced</h2>
+                <p class="hint">Rotation and weather key.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span class="label">Seconds per deal image</span>
+              <input
+                class="control narrow"
+                type="number"
+                min="0"
+                max="600"
+                name="rotateSeconds"
+                [(ngModel)]="rotateSecondsDraft"
+              />
+            </label>
+            <p class="tip">Use 0 to keep only the first active deal on screen.</p>
+            <label class="field">
+              <span class="label">OpenWeather API key</span>
+              <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span class="label">Units</span>
+              <select class="control" name="weatherUnits" [(ngModel)]="draft.weatherUnits">
+                <option value="imperial">°F / mph</option>
+                <option value="metric">°C / m/s</option>
+              </select>
+            </label>
+          </section>
+
+          <div class="save-row settings-save">
+            <button type="button" class="btn ghost wide" (click)="saveScreen(false)" [disabled]="busy()">
+              Save
+            </button>
+            <button type="button" class="btn primary wide" (click)="saveScreen(true)" [disabled]="busy()">
+              Save &amp; return
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <ng-template #dealEditor let-item>
+    <div class="deal-edit">
+      <button type="button" class="btn ghost wide-sm" (click)="openComposerPicker(picker, item.id)">
+        Change photo
+      </button>
+      <label class="field">
+        <span class="label">Caption</span>
+        <input
+          class="control"
+          type="text"
+          [name]="'caption-' + item.id"
+          [(ngModel)]="editDraft[item.id].caption"
+          maxlength="120"
+          placeholder="Optional caption"
+        />
+      </label>
+      <div class="chip-row" role="group" aria-label="Schedule">
+        <button
+          type="button"
+          class="chip"
+          [class.active]="editDraft[item.id].preset === 'now'"
+          (click)="setEditPreset(item, 'now')"
+        >
+          Now
         </button>
-        <button type="button" class="btn primary wide" (click)="saveScreen(true)" [disabled]="busy()">
-          Save &amp; return
+        <button
+          type="button"
+          class="chip"
+          [class.active]="editDraft[item.id].preset === 'today'"
+          (click)="setEditPreset(item, 'today')"
+        >
+          Today only
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [class.active]="editDraft[item.id].preset === 'weekend'"
+          (click)="setEditPreset(item, 'weekend')"
+        >
+          This weekend
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [class.active]="editDraft[item.id].preset === 'custom'"
+          (click)="setEditPreset(item, 'custom')"
+        >
+          Custom
         </button>
       </div>
-    }
-  }
+      @if (editDraft[item.id].preset === 'custom') {
+        <div class="timing-grid">
+          <label class="field">
+            <span class="label">From</span>
+            <input
+              class="control"
+              type="datetime-local"
+              [name]="'start-' + item.id"
+              [(ngModel)]="editDraft[item.id].startsAt"
+            />
+          </label>
+          <label class="field">
+            <span class="label">Until</span>
+            <input
+              class="control"
+              type="datetime-local"
+              [name]="'end-' + item.id"
+              [(ngModel)]="editDraft[item.id].endsAt"
+            />
+          </label>
+        </div>
+      }
+      <div class="inline-actions">
+        <button type="button" class="btn primary sm" (click)="saveDeal(item)" [disabled]="busy()">Save changes</button>
+        <button type="button" class="linkish" (click)="clearSchedule(item)" [disabled]="busy()">Clear schedule</button>
+      </div>
+    </div>
+  </ng-template>
 
   @if (composerOpen) {
     <div class="composer" role="dialog" aria-modal="true" aria-label="Post deal">
@@ -503,13 +549,11 @@
           Share
         </button>
       </div>
-
       <div class="composer-stage">
         @if (composerPreview) {
           <img [src]="composerPreview" alt="Deal preview" />
         }
       </div>
-
       <div class="composer-sheet">
         <label class="field">
           <span class="label">Caption</span>
@@ -522,7 +566,6 @@
             placeholder="Add a caption (optional)"
           />
         </label>
-
         <p class="label">When should it show?</p>
         <div class="chip-row" role="group" aria-label="When to show">
           <button
@@ -558,7 +601,6 @@
             Custom
           </button>
         </div>
-
         @if (composerPreset === 'custom') {
           <div class="timing-grid">
             <label class="field">
@@ -571,7 +613,6 @@
             </label>
           </div>
         }
-
         <button type="button" class="btn primary wide" (click)="shareToTv()" [disabled]="busy() || !composerFile">
           {{ busy() ? 'Posting…' : replaceDealId ? 'Update on TV' : 'Share to TV' }}
         </button>

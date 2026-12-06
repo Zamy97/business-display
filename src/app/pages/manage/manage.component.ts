@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -77,7 +78,7 @@ function isLiveNow(item: DealMedia, nowMs = Date.now()): boolean {
 @Component({
   selector: 'app-manage',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, NgTemplateOutlet],
   templateUrl: './manage.component.html',
   styleUrl: './manage.component.scss',
 })
@@ -115,8 +116,12 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   readonly liveDeal = computed(() => {
     const media = this.shop().media || [];
-    return media.find((item) => isLiveNow(item)) || null;
+    return media.find((item) => item.active && isLiveNow(item)) || null;
   });
+
+  readonly activeDeals = computed(() => (this.shop().media || []).filter((item) => item.active));
+
+  readonly inactiveDeals = computed(() => (this.shop().media || []).filter((item) => !item.active));
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -294,13 +299,32 @@ export class ManageComponent implements OnInit, OnDestroy {
   }
 
   activate(item: DealMedia): void {
+    const media = this.shop().media.map((m) =>
+      m.id === item.id ? { ...m, active: true } : m
+    );
+    this.savePatch({ media }, 'On the TV');
+  }
+
+  deactivate(item: DealMedia): void {
+    const media = this.shop().media.map((m) =>
+      m.id === item.id ? { ...m, active: false } : m
+    );
+    this.savePatch({ media }, 'Taken off the TV');
+  }
+
+  showOnly(item: DealMedia): void {
     const media = this.shop().media.map((m) => ({ ...m, active: m.id === item.id }));
-    this.savePatch({ media }, 'Showing on TV');
+    this.savePatch({ media }, 'Showing only this deal');
   }
 
   activateAll(): void {
     const media = this.shop().media.map((m) => ({ ...m, active: true }));
     this.savePatch({ media }, 'All deals will rotate');
+  }
+
+  deactivateAll(): void {
+    const media = this.shop().media.map((m) => ({ ...m, active: false }));
+    this.savePatch({ media }, 'All deals taken off');
   }
 
   remove(item: DealMedia): void {
