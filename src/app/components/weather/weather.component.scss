@@ -6,7 +6,7 @@
   max-height: 100%;
   min-height: 0;
   flex: 0 1 auto;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .weather-stack {
@@ -18,11 +18,9 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 14px;
+  gap: 12px;
   height: auto;
-  max-height: 100%;
   min-height: 0;
-  overflow: hidden;
 }
 
 .current,
@@ -30,7 +28,7 @@
   background: none;
   border: none;
   box-shadow: none;
-  padding: 0 4px 6px;
+  padding: 0 4px 4px;
   flex: 0 0 auto;
   min-height: 0;
 }
@@ -42,23 +40,23 @@
 }
 
 .section-title {
-  color: var(--accent-2);
+  color: var(--brown-deep, #3f2a16);
   font-size: 1.15rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
   text-align: right;
   white-space: nowrap;
 }
 
 .current .section-title {
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(105, 73, 43, 0.18);
+  border-bottom: 1px solid rgba(63, 42, 22, 0.28);
 }
 
 .forecast .section-title {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   letter-spacing: 0.08em;
   margin-bottom: 6px;
   text-align: center;
@@ -69,9 +67,10 @@
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  color: var(--text-dim);
-  font-size: 1.35rem;
+  gap: 10px 18px;
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 500;
   margin: 0;
   line-height: 1.35;
 }
@@ -88,7 +87,7 @@
   height: 1.35em;
   object-fit: contain;
   flex: 0 0 auto;
-  filter: drop-shadow(0 0 0.5px rgba(63, 42, 22, 0.35));
+  filter: drop-shadow(0 0 0.6px rgba(63, 42, 22, 0.45));
 }
 
 .hero {
@@ -101,21 +100,18 @@
 }
 
 .hero-icon {
-  width: 108px;
-  height: 108px;
+  width: 100px;
+  height: 100px;
   object-fit: contain;
   flex: 0 0 auto;
-  padding: 6px;
+  padding: 8px;
   box-sizing: content-box;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(255, 252, 245, 0.95) 0%,
-    rgba(255, 236, 208, 0.72) 55%,
-    rgba(243, 230, 207, 0.2) 78%,
-    transparent 82%
-  );
-  filter: contrast(1.12) saturate(1.08) drop-shadow(0 2px 6px rgba(63, 42, 22, 0.22));
+  background: #fffaf3;
+  border: 2px solid rgba(63, 42, 22, 0.35);
+  box-shadow: 0 2px 8px rgba(63, 42, 22, 0.18);
+  /* Pale PNGs/SVGs read on cream */
+  filter: contrast(1.2) saturate(1.15) brightness(0.92);
 }
 
 .hero-temps {
@@ -124,16 +120,17 @@
 }
 
 .temp {
-  color: var(--accent);
-  font-size: 3.6rem;
-  font-weight: 300;
+  color: var(--brown-deep, #3f2a16);
+  font-size: 3.4rem;
+  font-weight: 600;
   line-height: 1;
 }
 
 .feels {
   margin-top: 6px;
-  font-size: 1.35rem;
-  color: var(--text-dim);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--text);
   line-height: 1.25;
 }
 
@@ -147,7 +144,7 @@
   margin-right: 0;
   margin-top: 0;
   padding: 8px 0 2px 4px;
-  border-top: 1px solid rgba(105, 73, 43, 0.18);
+  border-top: 1px solid rgba(63, 42, 22, 0.28);
   box-sizing: border-box;
 }
 
@@ -174,7 +171,7 @@
   right: 0;
   top: -6px;
   height: 1px;
-  background: rgba(105, 73, 43, 0.18);
+  background: rgba(63, 42, 22, 0.22);
 }
 
 .tile {
@@ -187,7 +184,7 @@
   align-items: center;
   text-align: center;
   padding: 2px;
-  gap: 2px;
+  gap: 3px;
 }
 
 .tile:nth-child(odd)::after {
@@ -197,7 +194,7 @@
   bottom: 4px;
   right: -7px;
   width: 1px;
-  background: rgba(105, 73, 43, 0.22);
+  background: rgba(63, 42, 22, 0.28);
   pointer-events: none;
 }
 
@@ -208,44 +205,44 @@
   top: -5px;
   width: calc(200% + 14px);
   height: 1px;
-  background: rgba(105, 73, 43, 0.18);
+  background: rgba(63, 42, 22, 0.22);
   pointer-events: none;
 }
 
 .tile .forecast-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: block;
   margin: 2px auto;
   object-fit: contain;
-  padding: 4px;
+  padding: 6px;
   box-sizing: content-box;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 252, 245, 0.95) 0%,
-    rgba(255, 236, 208, 0.65) 62%,
-    transparent 78%
-  );
-  filter: contrast(1.1) saturate(1.06) drop-shadow(0 1px 3px rgba(63, 42, 22, 0.2));
+  background: #3f2a16;
+  border: 1px solid rgba(63, 42, 22, 0.5);
+  box-shadow: 0 1px 4px rgba(63, 42, 22, 0.25);
+  /* Light 6fa glyphs pop on dark chip */
+  filter: none;
 }
 
 .label {
-  color: var(--text-dim);
-  font-size: 1.15rem;
+  color: var(--brown-deep, #3f2a16);
+  font-size: 1.1rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .val {
-  color: var(--accent);
-  font-size: 1.45rem;
-  font-weight: 500;
+  color: var(--brown-deep, #3f2a16);
+  font-size: 1.4rem;
+  font-weight: 650;
 }
 
 .range {
-  color: var(--text-dim);
-  font-size: 1.1rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 

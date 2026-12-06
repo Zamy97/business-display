@@ -117,7 +117,7 @@ app-weather-effects {
   justify-self: end;
   align-self: start;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .region.top-right:not(:has(> *)) {
@@ -163,10 +163,14 @@ app-weather-effects {
 }
 
 .mirror[data-orientation='vertical'] .region.top,
-.mirror[data-orientation='vertical'] .region.top-left,
-.mirror[data-orientation='vertical'] .region.top-right {
+.mirror[data-orientation='vertical'] .region.top-left {
   min-height: min-content;
   overflow: hidden;
+}
+
+.mirror[data-orientation='vertical'] .region.top-right {
+  min-height: min-content;
+  overflow: visible;
 }
 
 .mirror[data-orientation='vertical'] .region.bottom-bar {
@@ -204,9 +208,9 @@ app-weather-effects {
   }
 }
 
-/* Prefer deal space: clip the modules band instead of crushing weather into itself */
+/* Prefer deal space, but don’t clip weather into blank cream */
 .mirror[data-orientation='vertical'] .region.top {
-  max-height: 52%;
+  max-height: 58%;
 }
 
 /* ── Horizontal (wide) — deal is the center column ── */
