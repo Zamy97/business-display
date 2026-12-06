@@ -35,7 +35,13 @@ export class DisplayComponent implements OnInit, OnDestroy {
 
   readonly shopId = signal('sunspire');
   readonly shop = signal<ShopConfig>(structuredClone(SUNSPIRE_DEFAULTS));
+  readonly forcePortrait = signal(false);
+  readonly viewportPortrait = signal(false);
   private sub?: Subscription;
+  private mediaQuery?: MediaQueryList;
+  private onMediaChange?: (event: MediaQueryListEvent) => void;
+
+  readonly isPortrait = computed(() => this.forcePortrait() || this.viewportPortrait());
 
   readonly weatherEffect = computed(() => {
     const cfg = this.shop();
@@ -44,18 +50,33 @@ export class DisplayComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.sub = this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = (params.get('shopId') || 'sunspire').toLowerCase();
-          this.shopId.set(id);
-          return timer(0, 30000).pipe(switchMap(() => this.shops.getShop(id)));
-        })
-      )
-      .subscribe((shop) => this.shop.set(shop));
+    this.mediaQuery = window.matchMedia('(orientation: portrait), (max-aspect-ratio: 10/12)');
+    this.viewportPortrait.set(this.mediaQuery.matches);
+    this.onMediaChange = (event) => this.viewportPortrait.set(event.matches);
+    this.mediaQuery.addEventListener('change', this.onMediaChange);
+
+    this.sub = this.route.queryParamMap.subscribe((params) => {
+      const layout = (params.get('layout') || '').toLowerCase();
+      this.forcePortrait.set(layout === 'vertical' || layout === 'portrait');
+    });
+
+    this.sub.add(
+      this.route.paramMap
+        .pipe(
+          switchMap((params) => {
+            const id = (params.get('shopId') || 'sunspire').toLowerCase();
+            this.shopId.set(id);
+            return timer(0, 30000).pipe(switchMap(() => this.shops.getShop(id)));
+          })
+        )
+        .subscribe((shop) => this.shop.set(shop))
+    );
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    if (this.mediaQuery && this.onMediaChange) {
+      this.mediaQuery.removeEventListener('change', this.onMediaChange);
+    }
   }
 }

@@ -1,18 +1,24 @@
-<div class="stage">
-  <div class="mirror">
+<div
+  class="stage"
+  [class.stage--portrait-preview]="forcePortrait()"
+  [attr.data-layout]="isPortrait() ? 'portrait' : 'landscape'"
+>
+  <div class="mirror" [class.mirror--portrait]="isPortrait()">
     <app-weather-effects [effect]="weatherEffect()" />
     <a class="manage-fab" [routerLink]="['/', shopId(), 'manage']" title="Manage deals">✎</a>
 
     <aside class="col left">
-      @if (shop().modules.clock) {
-        <app-clock [timeFormat]="shop().timeFormat" />
-      }
-      @if (shop().modules.prayer) {
-        <app-prayer [config]="shop()" />
-      }
-      @if (shop().modules.worldClocks && shop().worldClocks.length) {
-        <app-world-clocks [clocks]="shop().worldClocks" [timeFormat]="shop().timeFormat" />
-      }
+      <div class="left-top">
+        @if (shop().modules.clock) {
+          <app-clock [timeFormat]="shop().timeFormat" />
+        }
+        @if (shop().modules.prayer) {
+          <app-prayer [config]="shop()" />
+        }
+        @if (shop().modules.worldClocks && shop().worldClocks.length) {
+          <app-world-clocks [clocks]="shop().worldClocks" [timeFormat]="shop().timeFormat" />
+        }
+      </div>
       <app-shop-info
         class="shop-meta"
         [name]="shop().name"
