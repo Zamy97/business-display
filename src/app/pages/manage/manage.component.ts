@@ -5,6 +5,8 @@ import { Subscription } from 'rxjs';
 import { DealMedia, ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop-config';
 import { ShopService } from '../../core/services/shop.service';
 
+type ManageTab = 'deals' | 'shop' | 'screen';
+
 function toLocalInput(iso?: string): string {
   if (!iso) return '';
   const ms = Date.parse(iso);
@@ -43,10 +45,11 @@ export class ManageComponent implements OnInit, OnDestroy {
   caption = '';
   uploadStartsAt = '';
   uploadEndsAt = '';
+  showUploadTimes = false;
   rotateSecondsDraft = 20;
-  showSetup = false;
+  tab: ManageTab = 'deals';
+  expandedDealId = '';
   draft = structuredClone(SUNSPIRE_DEFAULTS);
-  /** Local datetime-local values keyed by media id */
   scheduleDraft: Record<string, { startsAt: string; endsAt: string }> = {};
 
   ngOnInit(): void {
@@ -58,6 +61,14 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+  setTab(next: ManageTab): void {
+    this.tab = next;
+  }
+
+  toggleDealSchedule(id: string): void {
+    this.expandedDealId = this.expandedDealId === id ? '' : id;
   }
 
   reload(): void {
@@ -82,6 +93,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.pin = '';
         this.busy.set(false);
         this.message.set('Unlocked');
+        this.tab = 'deals';
         this.reload();
       },
       error: (err) => {
@@ -120,8 +132,9 @@ export class ManageComponent implements OnInit, OnDestroy {
           this.caption = '';
           this.uploadStartsAt = '';
           this.uploadEndsAt = '';
+          this.showUploadTimes = false;
           this.busy.set(false);
-          this.message.set('Deal image is live');
+          this.message.set('Deal is live on the display');
           input.value = '';
         },
         error: (err) => {
@@ -149,6 +162,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       next: (shop) => {
         this.shop.set(shop);
         this.syncScheduleDraft(shop.media || []);
+        if (this.expandedDealId === item.id) this.expandedDealId = '';
         this.busy.set(false);
         this.message.set('Deleted');
       },
@@ -220,20 +234,13 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.draft.hours = (this.draft.hours || []).filter((_, i) => i !== index);
   }
 
-  saveSetup(): void {
+  saveShopInfo(): void {
     const s = this.draft;
     this.savePatch({
       name: s.name,
       tagline: s.tagline,
       address: s.address,
       phone: s.phone,
-      openWeatherApiKey: s.openWeatherApiKey,
-      weatherUnits: s.weatherUnits,
-      prayerMethod: s.prayerMethod,
-      asr: s.asr,
-      prayerShowSunrise: s.prayerShowSunrise,
-      rotateSeconds: s.rotateSeconds,
-      coords: s.coords,
       hours: (s.hours || [])
         .map((row) => ({
           label: String(row.label || '').trim(),
@@ -244,6 +251,21 @@ export class ManageComponent implements OnInit, OnDestroy {
       instagramHandle: String(s.instagramHandle || '')
         .trim()
         .replace(/^@+/, ''),
+    });
+  }
+
+  saveScreen(): void {
+    const s = this.draft;
+    const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
+    this.rotateSecondsDraft = seconds;
+    this.savePatch({
+      openWeatherApiKey: s.openWeatherApiKey,
+      weatherUnits: s.weatherUnits,
+      prayerMethod: s.prayerMethod,
+      asr: s.asr,
+      prayerShowSunrise: s.prayerShowSunrise,
+      coords: s.coords,
+      rotateSeconds: seconds,
       modules: s.modules,
     });
   }
@@ -291,7 +313,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.busy.set(false);
         if (err?.status === 401) {
           this.unlocked.set(false);
-          this.message.set('Enter PIN to manage deals');
+          this.message.set('Enter PIN to continue');
         } else {
           this.message.set(err?.error?.error || 'Save failed');
         }
