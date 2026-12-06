@@ -60,20 +60,25 @@ app-weather-effects {
   color: var(--gold);
 }
 
+/*
+ * Left and right modules are independent columns.
+ * Turning prayer/hours/etc off must not reflow or crush the weather column.
+ */
 .region.top {
   position: relative;
   z-index: 2;
   min-height: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, var(--card-width)) minmax(0, 1fr) minmax(0, var(--weather-wide));
+  align-items: start;
+  column-gap: 20px;
   overflow: hidden;
 }
 
 .region.top-left {
-  width: var(--card-width);
-  flex: 0 0 var(--card-width);
+  grid-column: 1;
+  width: 100%;
+  max-width: var(--card-width);
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -81,39 +86,48 @@ app-weather-effects {
   overflow: hidden;
 }
 
+/* Collapse the left track when every left module is off */
+.region.top-left:not(:has(> *)) {
+  display: none;
+}
+
+.region.top:not(:has(.region.top-left > *)) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--weather-wide));
+}
+
+.region.top:not(:has(.region.top-left > *)) .region.top-right {
+  grid-column: 2;
+}
+
+.region.top:not(:has(.region.top-right > *)) {
+  grid-template-columns: minmax(0, var(--card-width)) minmax(0, 1fr);
+}
+
+.region.top:not(:has(.region.top-left > *)):not(:has(.region.top-right > *)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .region.top-right {
-  flex: 0 1 auto;
+  grid-column: 3;
+  width: 100%;
   max-width: var(--weather-wide);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  align-self: stretch;
+  justify-self: end;
+  align-self: start;
   min-height: 0;
   overflow: hidden;
-  margin-left: auto;
 }
 
-.region.top-right app-weather,
-.region.top-right ::ng-deep .weather-stack {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+.region.top-right:not(:has(> *)) {
+  display: none;
 }
 
-.region.top-right ::ng-deep .current {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.region.top-right ::ng-deep .meta {
-  margin-top: auto;
-}
-
-.region.top-right ::ng-deep .hero {
-  margin-bottom: auto;
+.region.top-right app-weather {
+  width: 100%;
+  max-width: var(--weather-wide);
+  display: block;
 }
 
 .region.bottom-bar {
@@ -143,9 +157,8 @@ app-weather-effects {
   min-height: 0;
 }
 
-/* ── Vertical (tall / portrait) — same shell as house-display ── */
+/* ── Vertical (tall / portrait) ── */
 .mirror[data-orientation='vertical'] {
-  /* Side modules keep their height; deal image uses the leftover space */
   grid-template-rows: min-content minmax(0, 1fr);
 }
 
@@ -161,7 +174,6 @@ app-weather-effects {
   min-height: 0;
 }
 
-/* Keep shop block compact so the deal hero can grow (no scrollbar) */
 .mirror[data-orientation='vertical'] .shop-meta {
   max-height: none;
   overflow: hidden;
@@ -192,20 +204,20 @@ app-weather-effects {
   }
 }
 
-/* Prefer deal space: if the top stack is huge, clip it instead of crushing the promo */
+/* Prefer deal space: clip the modules band instead of crushing weather into itself */
 .mirror[data-orientation='vertical'] .region.top {
   max-height: 52%;
 }
 
-/* ── Horizontal (wide) — business difference: deal is the center column ── */
+/* ── Horizontal (wide) — deal is the center column ── */
 .mirror[data-orientation='horizontal'] {
   padding: 10px 22px 10px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
   grid-template-rows: minmax(0, 1fr);
   column-gap: 20px;
   row-gap: 0;
-  align-items: stretch;
+  align-items: start;
 }
 
 .mirror[data-orientation='horizontal'] .region.top {
@@ -217,9 +229,8 @@ app-weather-effects {
   grid-column: 1;
   grid-row: 1;
   width: 260px;
-  flex-basis: 260px;
-  align-self: stretch;
-  height: 100%;
+  max-width: 260px;
+  align-self: start;
   max-height: 100%;
   position: relative;
   z-index: 2;
@@ -227,18 +238,27 @@ app-weather-effects {
   background: transparent;
 }
 
+.mirror[data-orientation='horizontal'] .region.top-left:not(:has(> *)) {
+  display: none;
+}
+
 .mirror[data-orientation='horizontal'] .region.top-right {
   grid-column: 3;
   grid-row: 1;
+  width: auto;
   max-width: 520px;
   margin-left: 0;
-  align-self: stretch;
-  height: 100%;
+  align-self: start;
   justify-self: end;
+  max-height: 100%;
   position: relative;
   z-index: 2;
   overflow: hidden;
   background: transparent;
+}
+
+.mirror[data-orientation='horizontal'] .region.top-right:not(:has(> *)) {
+  display: none;
 }
 
 .mirror[data-orientation='horizontal'] .region.bottom-bar {
@@ -254,8 +274,8 @@ app-weather-effects {
 }
 
 .mirror[data-orientation='horizontal'] .shop-meta {
-  margin-top: auto;
-  max-height: 42%;
+  margin-top: 8px;
+  max-height: none;
   overflow: hidden;
 }
 

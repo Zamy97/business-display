@@ -18,18 +18,20 @@
         @if (shop().modules.worldClocks && shop().worldClocks.length) {
           <app-world-clocks [clocks]="shop().worldClocks" [timeFormat]="shop().timeFormat" />
         }
-        <app-shop-info
-          class="shop-meta"
-          [name]="shop().name"
-          [tagline]="shop().tagline || ''"
-          [address]="shop().address || ''"
-          [phone]="shop().phone || ''"
-          [hours]="shop().hours || []"
-          [googleReviewUrl]="shop().googleReviewUrl || ''"
-          [instagramHandle]="shop().instagramHandle || ''"
-          [showHours]="shop().modules.hours !== false"
-          [showSocial]="shop().modules.social !== false"
-        />
+        @if (shop().modules.hours !== false || shop().modules.social !== false) {
+          <app-shop-info
+            class="shop-meta"
+            [name]="shop().name"
+            [tagline]="shop().tagline || ''"
+            [address]="shop().address || ''"
+            [phone]="shop().phone || ''"
+            [hours]="shop().hours || []"
+            [googleReviewUrl]="shop().googleReviewUrl || ''"
+            [instagramHandle]="shop().instagramHandle || ''"
+            [showHours]="shop().modules.hours !== false"
+            [showSocial]="shop().modules.social !== false"
+          />
+        }
       </aside>
 
       <aside class="region top-right">

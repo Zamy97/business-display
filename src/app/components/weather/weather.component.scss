@@ -1,11 +1,12 @@
-/* Example custom.css — wide current (520) + narrow forecast (300) */
+/* Weather sizes to its content — never stretch/crush against the left modules. */
 :host {
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 100%;
   min-height: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  overflow: hidden;
 }
 
 .weather-stack {
@@ -15,11 +16,13 @@
   text-align: right;
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  height: auto;
+  max-height: 100%;
   min-height: 0;
-  height: 100%;
-  justify-content: space-between;
-  gap: 16px;
+  overflow: hidden;
 }
 
 .current,
@@ -28,21 +31,22 @@
   border: none;
   box-shadow: none;
   padding: 0 4px 6px;
+  flex: 0 0 auto;
+  min-height: 0;
 }
 
 .current {
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  gap: 8px;
 }
 
 .section-title {
   color: var(--accent-2);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin: 0 0 10px;
+  margin: 0;
   font-weight: 600;
   text-align: right;
   white-space: nowrap;
@@ -54,9 +58,9 @@
 }
 
 .forecast .section-title {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   letter-spacing: 0.08em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   text-align: center;
   width: 100%;
 }
@@ -64,11 +68,12 @@
 .meta {
   display: flex;
   justify-content: flex-end;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   color: var(--text-dim);
-  font-size: 1.55rem;
-  margin: auto 0 8px;
-  line-height: 1.4;
+  font-size: 1.35rem;
+  margin: 0;
+  line-height: 1.35;
 }
 
 .meta-item {
@@ -79,27 +84,28 @@
 }
 
 .wi {
-  width: 1.4em;
-  height: 1.4em;
+  width: 1.35em;
+  height: 1.35em;
   object-fit: contain;
   flex: 0 0 auto;
-  /* Meta glyphs were drawn for dark TVs; keep them crisp on cream */
   filter: drop-shadow(0 0 0.5px rgba(63, 42, 22, 0.35));
 }
 
 .hero {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 4px 0 auto;
+  justify-content: flex-end;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
 }
 
 .hero-icon {
-  width: 132px;
-  height: 132px;
+  width: 108px;
+  height: 108px;
   object-fit: contain;
-  padding: 8px;
+  flex: 0 0 auto;
+  padding: 6px;
   box-sizing: content-box;
   border-radius: 50%;
   background: radial-gradient(
@@ -114,20 +120,21 @@
 
 .hero-temps {
   text-align: right;
-  margin-left: auto;
+  min-width: 0;
 }
 
 .temp {
   color: var(--accent);
-  font-size: 4.4rem;
+  font-size: 3.6rem;
   font-weight: 300;
   line-height: 1;
 }
 
 .feels {
   margin-top: 6px;
-  font-size: 1.55rem;
+  font-size: 1.35rem;
   color: var(--text-dim);
+  line-height: 1.25;
 }
 
 .forecast {
@@ -138,35 +145,34 @@
   max-width: min(100%, var(--forecast-width));
   margin-left: auto;
   margin-right: 0;
-  margin-top: 8px;
-  padding: 10px 0 4px 4px;
+  margin-top: 0;
+  padding: 8px 0 2px 4px;
   border-top: 1px solid rgba(105, 73, 43, 0.18);
   box-sizing: border-box;
 }
 
 .tiles {
   display: inline-grid;
-  grid-template-columns: repeat(2, minmax(6.6rem, max-content));
+  grid-template-columns: repeat(2, minmax(6.2rem, max-content));
   column-gap: 14px;
   justify-items: center;
   justify-content: end;
   width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .tiles.daily {
   position: relative;
   margin-bottom: 0;
-  row-gap: 14px;
+  row-gap: 10px;
 }
 
-/* Line between the hourly pair and the days, sitting in the space already there. */
 .tiles.daily::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: -8px;
+  top: -6px;
   height: 1px;
   background: rgba(105, 73, 43, 0.18);
 }
@@ -174,33 +180,32 @@
 .tile {
   position: relative;
   width: auto;
-  min-width: 6.6rem;
+  min-width: 6.2rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 4px 2px;
+  padding: 2px;
+  gap: 2px;
 }
 
-/* Vertical rule in the gap between the left and right forecast columns. */
 .tile:nth-child(odd)::after {
   content: "";
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 4px;
+  bottom: 4px;
   right: -7px;
   width: 1px;
   background: rgba(105, 73, 43, 0.22);
   pointer-events: none;
 }
 
-/* Horizontal rule in the gap between day rows. */
 .tiles.daily .tile:nth-child(2n + 3)::before {
   content: "";
   position: absolute;
   left: 0;
-  top: -7px;
+  top: -5px;
   width: calc(200% + 14px);
   height: 1px;
   background: rgba(105, 73, 43, 0.18);
@@ -208,12 +213,12 @@
 }
 
 .tile .forecast-icon {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   display: block;
-  margin: 4px auto;
+  margin: 2px auto;
   object-fit: contain;
-  padding: 5px;
+  padding: 4px;
   box-sizing: content-box;
   border-radius: 50%;
   background: radial-gradient(
@@ -227,20 +232,20 @@
 
 .label {
   color: var(--text-dim);
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .val {
   color: var(--accent);
-  font-size: 1.65rem;
+  font-size: 1.45rem;
   font-weight: 500;
 }
 
 .range {
   color: var(--text-dim);
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   white-space: nowrap;
 }
 
