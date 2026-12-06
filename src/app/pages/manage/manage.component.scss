@@ -345,10 +345,16 @@ h2 {
 }
 
 .timing-grid,
-.schedule,
+.deal-edit,
 .coords {
   display: grid;
   gap: 10px;
+}
+
+.deal-edit {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 247, 232, 0.1);
 }
 
 .timing-grid {
@@ -357,13 +363,8 @@ h2 {
 
 @media (min-width: 560px) {
   .timing-grid,
-  .coords,
-  .schedule {
+  .coords {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .schedule .inline-actions {
-    grid-column: 1 / -1;
   }
 }
 

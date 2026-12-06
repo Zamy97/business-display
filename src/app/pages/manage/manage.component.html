@@ -120,38 +120,51 @@
                   @if (!item.active) {
                     <button type="button" class="btn primary sm" (click)="activate(item)">Show on TV</button>
                   }
-                  <button type="button" class="btn ghost sm" (click)="toggleDealSchedule(item.id)">
-                    {{ expandedDealId === item.id ? 'Hide times' : 'Set times' }}
+                  <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
+                    {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
                   </button>
                   <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
                 </div>
 
                 @if (expandedDealId === item.id) {
-                  <div class="schedule">
+                  <div class="deal-edit">
                     <label class="field">
-                      <span class="label">From</span>
+                      <span class="label">Caption</span>
                       <input
                         class="control"
-                        type="datetime-local"
-                        [name]="'start-' + item.id"
-                        [(ngModel)]="scheduleDraft[item.id].startsAt"
+                        type="text"
+                        [name]="'caption-' + item.id"
+                        [(ngModel)]="editDraft[item.id].caption"
+                        maxlength="120"
+                        placeholder="Optional caption on the TV"
                       />
                     </label>
-                    <label class="field">
-                      <span class="label">Until</span>
-                      <input
-                        class="control"
-                        type="datetime-local"
-                        [name]="'end-' + item.id"
-                        [(ngModel)]="scheduleDraft[item.id].endsAt"
-                      />
-                    </label>
+                    <div class="timing-grid">
+                      <label class="field">
+                        <span class="label">Show from</span>
+                        <input
+                          class="control"
+                          type="datetime-local"
+                          [name]="'start-' + item.id"
+                          [(ngModel)]="editDraft[item.id].startsAt"
+                        />
+                      </label>
+                      <label class="field">
+                        <span class="label">Show until</span>
+                        <input
+                          class="control"
+                          type="datetime-local"
+                          [name]="'end-' + item.id"
+                          [(ngModel)]="editDraft[item.id].endsAt"
+                        />
+                      </label>
+                    </div>
                     <div class="inline-actions">
-                      <button type="button" class="btn primary sm" (click)="saveSchedule(item)" [disabled]="busy()">
-                        Save times
+                      <button type="button" class="btn primary sm" (click)="saveDeal(item)" [disabled]="busy()">
+                        Save changes
                       </button>
                       <button type="button" class="linkish" (click)="clearSchedule(item)" [disabled]="busy()">
-                        Clear
+                        Clear schedule
                       </button>
                     </div>
                   </div>

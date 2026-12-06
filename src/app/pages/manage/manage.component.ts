@@ -50,7 +50,7 @@ export class ManageComponent implements OnInit, OnDestroy {
   tab: ManageTab = 'deals';
   expandedDealId = '';
   draft = structuredClone(SUNSPIRE_DEFAULTS);
-  scheduleDraft: Record<string, { startsAt: string; endsAt: string }> = {};
+  editDraft: Record<string, { caption: string; startsAt: string; endsAt: string }> = {};
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -67,7 +67,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.tab = next;
   }
 
-  toggleDealSchedule(id: string): void {
+  toggleDealEdit(id: string): void {
     this.expandedDealId = this.expandedDealId === id ? '' : id;
   }
 
@@ -77,7 +77,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.shop.set(res.shop);
         this.draft = this.normalizeDraft(res.shop);
         this.rotateSecondsDraft = res.shop.rotateSeconds ?? 20;
-        this.syncScheduleDraft(res.shop.media || []);
+        this.syncEditDraft(res.shop.media || []);
         if (res.authed) this.unlocked.set(true);
       },
       error: () => this.message.set('Could not load shop'),
@@ -128,7 +128,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (shop) => {
           this.shop.set(shop);
-          this.syncScheduleDraft(shop.media || []);
+          this.syncEditDraft(shop.media || []);
           this.caption = '';
           this.uploadStartsAt = '';
           this.uploadEndsAt = '';
@@ -161,7 +161,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.shops.deleteMedia(this.shopId, item.id).subscribe({
       next: (shop) => {
         this.shop.set(shop);
-        this.syncScheduleDraft(shop.media || []);
+        this.syncEditDraft(shop.media || []);
         if (this.expandedDealId === item.id) this.expandedDealId = '';
         this.busy.set(false);
         this.message.set('Deleted');
@@ -179,17 +179,18 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.savePatch({ rotateSeconds: seconds });
   }
 
-  saveSchedule(item: DealMedia): void {
-    const draft = this.scheduleDraft[item.id] || { startsAt: '', endsAt: '' };
+  saveDeal(item: DealMedia): void {
+    const draft = this.editDraft[item.id] || { caption: '', startsAt: '', endsAt: '' };
     const startsAt = fromLocalInput(draft.startsAt);
     const endsAt = fromLocalInput(draft.endsAt);
     if (startsAt && endsAt && Date.parse(startsAt) > Date.parse(endsAt)) {
       this.message.set('End time must be after start time');
       return;
     }
+    const caption = String(draft.caption || '').trim().slice(0, 120);
     const media = this.shop().media.map((m) => {
       if (m.id !== item.id) return m;
-      const next: DealMedia = { ...m };
+      const next: DealMedia = { ...m, caption };
       if (startsAt) next.startsAt = startsAt;
       else delete next.startsAt;
       if (endsAt) next.endsAt = endsAt;
@@ -200,7 +201,8 @@ export class ManageComponent implements OnInit, OnDestroy {
   }
 
   clearSchedule(item: DealMedia): void {
-    this.scheduleDraft[item.id] = { startsAt: '', endsAt: '' };
+    const current = this.editDraft[item.id] || { caption: item.caption || '', startsAt: '', endsAt: '' };
+    this.editDraft[item.id] = { ...current, startsAt: '', endsAt: '' };
     const media = this.shop().media.map((m) => {
       if (m.id !== item.id) return m;
       const next: DealMedia = { ...m };
@@ -286,15 +288,16 @@ export class ManageComponent implements OnInit, OnDestroy {
     return draft;
   }
 
-  private syncScheduleDraft(media: DealMedia[]): void {
-    const next: Record<string, { startsAt: string; endsAt: string }> = {};
+  private syncEditDraft(media: DealMedia[]): void {
+    const next: Record<string, { caption: string; startsAt: string; endsAt: string }> = {};
     for (const item of media) {
       next[item.id] = {
+        caption: item.caption || '',
         startsAt: toLocalInput(item.startsAt),
         endsAt: toLocalInput(item.endsAt),
       };
     }
-    this.scheduleDraft = next;
+    this.editDraft = next;
   }
 
   private savePatch(patch: Partial<ShopConfig>): void {
@@ -304,7 +307,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.shop.set(shop);
         this.draft = this.normalizeDraft(shop);
         this.rotateSecondsDraft = shop.rotateSeconds ?? 20;
-        this.syncScheduleDraft(shop.media || []);
+        this.syncEditDraft(shop.media || []);
         this.unlocked.set(true);
         this.busy.set(false);
         this.message.set('Saved');
