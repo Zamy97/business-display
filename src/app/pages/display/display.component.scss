@@ -36,10 +36,11 @@
   zoom: 1;
 }
 
+/* Above cream panels/deal so FX stay visible; still non-interactive */
 app-weather-effects {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 3;
   pointer-events: none;
 }
 
