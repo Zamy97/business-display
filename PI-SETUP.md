@@ -17,6 +17,8 @@ Official kiosk notes: [How to use a Raspberry Pi in kiosk mode](https://www.rasp
 
 Source: [github.com/Zamy97/business-display](https://github.com/Zamy97/business-display)
 
+**Another business (not Sunspire):** register the shop in Vercel `SHOPS_JSON`, then use that shop’s URL in the kiosk script below. Checklist: **[NEW-SHOP.md](./NEW-SHOP.md)**.
+
 ---
 
 ## What you need

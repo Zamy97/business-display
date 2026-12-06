@@ -73,23 +73,90 @@ function mediaPrefix(shopId) {
   return `shops/${shopId}/media/`;
 }
 
-function shopPin(shopId) {
-  if (process.env.SHOPS_JSON) {
-    try {
-      const parsed = JSON.parse(process.env.SHOPS_JSON);
-      if (parsed?.[shopId]?.pin) return String(parsed[shopId].pin);
-    } catch {
-      // ignore
-    }
+/** Optional multi-shop registry in Vercel env — no code change to add a tenant. */
+function shopsRegistry() {
+  if (!process.env.SHOPS_JSON) return {};
+  try {
+    const parsed = JSON.parse(process.env.SHOPS_JSON);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
   }
+}
+
+function shopRegistryEntry(shopId) {
+  const entry = shopsRegistry()[shopId];
+  return entry && typeof entry === 'object' ? entry : null;
+}
+
+function shopPin(shopId) {
+  const entry = shopRegistryEntry(shopId);
+  if (entry?.pin) return String(entry.pin);
   if (shopId === 'sunspire') {
     return process.env.SUNSPIRE_PIN || process.env.SHOP_PIN || '2468';
   }
-  return process.env.SHOP_PIN || '';
+  return '';
 }
 
 function knownShop(shopId) {
   return Boolean(DEFAULT_SHOPS[shopId] || shopPin(shopId));
+}
+
+/** Starter config for a shop that only exists in SHOPS_JSON (not in DEFAULT_SHOPS). */
+function blankShopDefaults(shopId) {
+  const entry = shopRegistryEntry(shopId) || {};
+  const label =
+    String(entry.name || '').trim() ||
+    shopId
+      .split(/[-_]+/)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  return {
+    id: shopId,
+    name: label || shopId,
+    tagline: String(entry.tagline || '').trim(),
+    address: String(entry.address || '').trim(),
+    phone: String(entry.phone || '').trim(),
+    timezone: String(entry.timezone || 'America/Detroit').trim() || 'America/Detroit',
+    timeFormat: 12,
+    coords: {
+      lat: Number.isFinite(Number(entry.lat)) ? Number(entry.lat) : 42.485,
+      lon: Number.isFinite(Number(entry.lon)) ? Number(entry.lon) : -83.0277,
+    },
+    prayerMethod: 'ISNA',
+    asr: 'Hanafi',
+    prayerShowSunrise: true,
+    openWeatherApiKey: '',
+    weatherUnits: 'imperial',
+    weatherMaxHourlies: 2,
+    weatherMaxDailies: 4,
+    weatherEffects: true,
+    worldClocks: [
+      { title: 'Makkah', timezone: 'Asia/Riyadh', flag: 'sa' },
+      { title: 'Dhaka', timezone: 'Asia/Dhaka', flag: 'bd' },
+    ],
+    hours: [],
+    googleReviewUrl: '',
+    instagramHandle: '',
+    orientation: 'auto',
+    displayScale: 1.4,
+    modules: {
+      clock: true,
+      prayer: true,
+      weather: true,
+      worldClocks: true,
+      hours: true,
+      social: true,
+    },
+    media: [],
+    rotateSeconds: 20,
+    updatedAt: new Date(0).toISOString(),
+  };
+}
+
+function shopBase(shopId) {
+  return DEFAULT_SHOPS[shopId] || (shopPin(shopId) ? blankShopDefaults(shopId) : null);
 }
 
 function sessionSecret() {
@@ -220,22 +287,22 @@ async function writeConfigBlob(shopId, config) {
 }
 
 async function getShop(shopId) {
-  const base = DEFAULT_SHOPS[shopId];
-  if (!base && !shopPin(shopId)) return null;
+  const base = shopBase(shopId);
+  if (!base) return null;
   const saved = await readConfigBlob(shopId);
-  if (!saved) return structuredClone(base || { id: shopId, media: [], modules: {} });
+  if (!saved) return structuredClone(base);
   return {
-    ...(base || {}),
+    ...base,
     ...saved,
     id: shopId,
-    coords: { ...(base?.coords || {}), ...(saved.coords || {}) },
-    modules: { ...(base?.modules || {}), ...(saved.modules || {}) },
-    worldClocks: saved.worldClocks || base?.worldClocks || [],
-    hours: Array.isArray(saved.hours) ? saved.hours : base?.hours || [],
-    googleReviewUrl: saved.googleReviewUrl ?? base?.googleReviewUrl ?? '',
-    instagramHandle: saved.instagramHandle ?? base?.instagramHandle ?? '',
-    orientation: normalizeOrientation(saved.orientation ?? base?.orientation),
-    displayScale: snapDisplayScale(saved.displayScale ?? base?.displayScale ?? 1.4),
+    coords: { ...(base.coords || {}), ...(saved.coords || {}) },
+    modules: { ...(base.modules || {}), ...(saved.modules || {}) },
+    worldClocks: saved.worldClocks || base.worldClocks || [],
+    hours: Array.isArray(saved.hours) ? saved.hours : base.hours || [],
+    googleReviewUrl: saved.googleReviewUrl ?? base.googleReviewUrl ?? '',
+    instagramHandle: saved.instagramHandle ?? base.instagramHandle ?? '',
+    orientation: normalizeOrientation(saved.orientation ?? base.orientation),
+    displayScale: snapDisplayScale(saved.displayScale ?? base.displayScale ?? 1.4),
     media: Array.isArray(saved.media) ? saved.media : [],
   };
 }
