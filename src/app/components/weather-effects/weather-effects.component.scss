@@ -11,6 +11,8 @@
   overflow: hidden;
   z-index: 0;
   pointer-events: none;
+  /* Overall calm — FX should hint weather, not dominate the TV */
+  opacity: 0.62;
 }
 
 .cloud-base {
@@ -29,12 +31,11 @@
   width: 175px;
   height: 120px;
   background: url('/weather-icons/current/cloudy.png') center / contain no-repeat;
-  /* Cream TV: darken clouds so they don’t wash out on #fff7e6 */
-  opacity: calc(var(--o) * 0.95 + 0.28);
+  opacity: calc(var(--o) * 0.7 + 0.12);
   transform: scale(var(--sx), var(--sy));
   transform-origin: center center;
-  filter: blur(calc(var(--blur) * 1px)) brightness(0.55) contrast(1.15) saturate(0.7)
-    drop-shadow(0 10px 14px rgba(89, 58, 28, 0.28));
+  filter: blur(calc(var(--blur) * 1px)) brightness(0.72) contrast(1.05) saturate(0.75)
+    drop-shadow(0 8px 12px rgba(89, 58, 28, 0.16));
 }
 
 .cloud.sheet {
@@ -48,9 +49,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(89, 58, 28, 0.14),
+    rgba(89, 58, 28, 0.06),
     transparent 42%,
-    rgba(70, 90, 110, 0.12)
+    rgba(70, 90, 110, 0.05)
   );
 }
 
@@ -58,23 +59,21 @@
   position: absolute;
   top: -18%;
   left: calc(var(--left) * 1%);
-  width: 2.5px;
+  width: 2px;
   height: calc(var(--h) * 1px);
-  /* Slate/espresso streaks — readable on cream and over deal art */
   background: linear-gradient(
     to bottom,
     rgba(89, 58, 28, 0),
-    rgba(70, 90, 120, 0.55) 35%,
-    rgba(43, 46, 53, 0.72)
+    rgba(70, 90, 120, 0.35) 40%,
+    rgba(43, 46, 53, 0.45)
   );
   border-radius: 2px;
-  opacity: calc(var(--o) * 0.55 + 0.45);
+  opacity: calc(var(--o) * 0.4 + 0.28);
   animation-name: fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-delay: var(--delay);
   animation-duration: var(--dur);
-  box-shadow: 0 0 1px rgba(89, 58, 28, 0.35);
 }
 
 .flake {
@@ -84,12 +83,12 @@
   animation: flake-down linear infinite;
   animation-delay: var(--delay);
   animation-duration: var(--dur);
-  filter: drop-shadow(0 1px 1px rgba(89, 58, 28, 0.45)) drop-shadow(0 0 2px rgba(43, 46, 53, 0.35));
+  filter: drop-shadow(0 1px 1px rgba(89, 58, 28, 0.28));
 }
 
 .jiggle {
   display: block;
-  opacity: calc(var(--size) * 0.55 + 0.45);
+  opacity: calc(var(--size) * 0.4 + 0.3);
   animation: flake-jiggle linear infinite;
   animation-delay: var(--jdelay);
   animation-duration: var(--jdur);
@@ -102,8 +101,7 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  /* Slight cool tint so flakes separate from cream */
-  filter: brightness(0.92) contrast(1.25) saturate(0.4);
+  filter: brightness(0.95) contrast(1.1) saturate(0.35);
 }
 
 .bolt {
@@ -135,7 +133,7 @@
     opacity: 0;
   }
   50% {
-    opacity: 0.7;
+    opacity: 0.4;
   }
 }
 
@@ -150,27 +148,27 @@
   }
   20%,
   60% {
-    opacity: 0.7;
+    opacity: 0.4;
   }
 }
 
 .fx[data-effect='storm'] .drop {
-  width: 3px;
+  width: 2.25px;
   animation-duration: calc(var(--dur) * 0.62);
   background: linear-gradient(
     to bottom,
     rgba(43, 46, 53, 0),
-    rgba(55, 70, 95, 0.7) 30%,
-    rgba(32, 32, 32, 0.85)
+    rgba(55, 70, 95, 0.42) 30%,
+    rgba(32, 32, 32, 0.55)
   );
 }
 
 .fx[data-effect='storm'] .haze {
   background: linear-gradient(
     180deg,
-    rgba(43, 46, 53, 0.18),
+    rgba(43, 46, 53, 0.1),
     transparent 45%,
-    rgba(89, 58, 28, 0.12)
+    rgba(89, 58, 28, 0.06)
   );
 }
 

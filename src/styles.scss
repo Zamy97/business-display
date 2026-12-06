@@ -1,22 +1,23 @@
 /* Sunspire theme — cream + espresso brown from sunspirecoffee.com */
 :root {
-  --bg: #fff7e6;
-  --bg-deep: #f3e6cf;
-  --brown: #69492b;
-  --brown-deep: #593a1c;
-  --brown-soft: #8a5c2f;
+  --bg: #f6ead2;
+  --bg-deep: #ead9b8;
+  --brown: #5a3d22;
+  --brown-deep: #3f2a16;
+  --brown-soft: #7a5228;
   --cream: #fff7e6;
   --cream-hot: #ffecd0;
   --accent: var(--brown-soft);
   --accent-2: var(--brown);
-  --gold: #956230;
-  --gold-dim: #69492b;
-  --text: #202020;
-  --text-dim: rgba(32, 32, 32, 0.78);
-  --text-faint: rgba(32, 32, 32, 0.55);
-  --card-bg: linear-gradient(160deg, rgba(255, 252, 249, 0.92), rgba(255, 236, 208, 0.78));
-  --card-border: rgba(105, 73, 43, 0.28);
-  --card-shadow: 0 8px 22px rgba(89, 58, 28, 0.12);
+  --gold: #7a5228;
+  --gold-dim: #5a3d22;
+  /* Slightly deeper ink so type pops on cream without going harsh */
+  --text: #1a120c;
+  --text-dim: rgba(26, 18, 12, 0.88);
+  --text-faint: rgba(26, 18, 12, 0.62);
+  --card-bg: linear-gradient(160deg, rgba(255, 250, 240, 0.96), rgba(255, 236, 208, 0.88));
+  --card-border: rgba(63, 42, 22, 0.28);
+  --card-shadow: 0 8px 22px rgba(63, 42, 22, 0.14);
   --radius: 12px;
   --card-width: 300px;
   --weather-wide: 520px;

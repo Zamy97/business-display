@@ -7,6 +7,18 @@
     <app-weather-effects [effect]="weatherEffect()" />
     <a class="manage-fab" [routerLink]="['/', shopId(), 'manage']" title="Manage deals">✎</a>
 
+    <header class="brand-bar" aria-label="Shop brand">
+      @if (shopId() === 'sunspire') {
+        <img class="brand-logo" src="/brand/sunspire-logo.png" alt="" />
+      }
+      <div class="brand-copy">
+        <p class="brand-name">{{ shop().name }}</p>
+        @if (shop().tagline) {
+          <p class="brand-tag">{{ shop().tagline }}</p>
+        }
+      </div>
+    </header>
+
     <div class="region top">
       <aside class="region top-left">
         @if (shop().modules.clock) {
