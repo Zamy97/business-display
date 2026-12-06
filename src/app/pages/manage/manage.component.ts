@@ -81,6 +81,9 @@ export class ManageComponent implements OnInit, OnDestroy {
   busy = signal(false);
   message = signal('');
   rotateSecondsDraft = 0;
+  /** Local On/Off + rotate staging until Save. */
+  mediaDraft: DealMedia[] = [];
+  dealsDirty = false;
   tab: ManageTab = 'deals';
   expandedDealId = '';
   readonly scaleOptions = DISPLAY_SCALE_OPTIONS;
@@ -136,6 +139,13 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   setRotateDeals(on: boolean): void {
     this.rotateSecondsDraft = on ? Math.max(5, this.rotateSecondsDraft || 20) : 0;
+    this.dealsDirty = true;
+    this.message.set('Tap Save to update the TV');
+  }
+
+  markRotateDirty(): void {
+    this.dealsDirty = true;
+    this.message.set('Tap Save to update the TV');
   }
 
   /** Hard reload the TV page so a Pi/kiosk picks up a new deploy (same idea as house-display). */
@@ -153,6 +163,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.shop.set(res.shop);
         this.draft = this.normalizeDraft(res.shop);
         this.rotateSecondsDraft = res.shop.rotateSeconds ?? 0;
+        this.syncMediaDraft(res.shop.media || []);
         this.syncEditDraft(res.shop.media || []);
         if (res.authed) this.unlocked.set(true);
       },
@@ -289,11 +300,12 @@ export class ManageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (shop) => {
           this.shop.set(shop);
+          this.syncMediaDraft(shop.media || []);
           this.syncEditDraft(shop.media || []);
           this.busy.set(false);
           this.closeComposer();
           this.expandedDealId = '';
-          this.message.set('Live on the TV');
+          this.message.set('Posted — live on the TV');
         },
         error: (err) => {
           this.busy.set(false);
@@ -305,37 +317,52 @@ export class ManageComponent implements OnInit, OnDestroy {
   }
 
   liveDealCount(): number {
-    return (this.shop().media || []).filter((m) => m.active).length;
+    return this.mediaDraft.filter((m) => m.active).length;
   }
 
   activate(item: DealMedia): void {
     // Keep other live deals on so rotation can use more than one.
-    const media = this.shop().media.map((m) =>
+    this.mediaDraft = this.mediaDraft.map((m) =>
       m.id === item.id ? { ...m, active: true } : m
     );
-    this.savePatch({ media }, 'Added to TV');
+    this.dealsDirty = true;
+    this.message.set('Tap Save to update the TV');
   }
 
   deactivate(item: DealMedia): void {
-    const media = this.shop().media.map((m) =>
+    this.mediaDraft = this.mediaDraft.map((m) =>
       m.id === item.id ? { ...m, active: false } : m
     );
-    this.savePatch({ media }, 'Taken off the TV');
+    this.dealsDirty = true;
+    this.message.set('Tap Save to update the TV');
   }
 
   showOnly(item: DealMedia): void {
-    const media = this.shop().media.map((m) => ({ ...m, active: m.id === item.id }));
-    this.savePatch({ media }, 'Showing only this deal');
+    this.mediaDraft = this.mediaDraft.map((m) => ({ ...m, active: m.id === item.id }));
+    this.dealsDirty = true;
+    this.message.set('Tap Save to update the TV');
   }
 
-  saveRotateOnly(): void {
+  discardDealChanges(): void {
+    this.syncMediaDraft(this.shop().media || []);
+    this.rotateSecondsDraft = this.shop().rotateSeconds ?? 0;
+    this.message.set('Changes discarded');
+  }
+
+  saveDeals(andReturn = false): void {
     const seconds = this.rotateDealsOn
       ? Math.max(5, Math.min(600, Number(this.rotateSecondsDraft) || 20))
       : 0;
     this.rotateSecondsDraft = seconds;
     this.savePatch(
-      { rotateSeconds: seconds },
-      seconds > 0 ? `Rotating every ${seconds}s` : 'Rotation off'
+      {
+        media: this.mediaDraft,
+        rotateSeconds: seconds,
+      },
+      seconds > 0
+        ? `Saved — ${this.liveDealCount()} live, rotating every ${seconds}s`
+        : `Saved — ${this.liveDealCount()} live on the TV`,
+      andReturn
     );
   }
 
@@ -345,6 +372,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.shops.deleteMedia(this.shopId, item.id).subscribe({
       next: (shop) => {
         this.shop.set(shop);
+        this.syncMediaDraft(shop.media || []);
         this.syncEditDraft(shop.media || []);
         if (this.expandedDealId === item.id) this.expandedDealId = '';
         this.busy.set(false);
@@ -536,6 +564,11 @@ export class ManageComponent implements OnInit, OnDestroy {
     return 'custom';
   }
 
+  private syncMediaDraft(media: DealMedia[]): void {
+    this.mediaDraft = (media || []).map((item) => ({ ...item }));
+    this.dealsDirty = false;
+  }
+
   private syncEditDraft(media: DealMedia[]): void {
     const next: Record<
       string,
@@ -559,6 +592,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.shop.set(shop);
         this.draft = this.normalizeDraft(shop);
         this.rotateSecondsDraft = shop.rotateSeconds ?? 0;
+        this.syncMediaDraft(shop.media || []);
         this.syncEditDraft(shop.media || []);
         this.unlocked.set(true);
         this.busy.set(false);

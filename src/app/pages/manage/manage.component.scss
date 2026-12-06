@@ -372,6 +372,25 @@ select.control {
   gap: 10px;
 }
 
+.save-row.deals-save {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 4px;
+  position: sticky;
+  bottom: 12px;
+  z-index: 3;
+}
+
+.save-row.deals-save.dirty {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+.save-row.deals-save .btn.primary:disabled {
+  opacity: 0.55;
+}
+
 .deal-row {
   display: grid;
   grid-template-columns: 96px 1fr;

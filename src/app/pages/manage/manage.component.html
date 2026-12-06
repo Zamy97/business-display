@@ -61,7 +61,7 @@
             </button>
           </div>
 
-          @if (!shop().media.length) {
+          @if (!mediaDraft.length) {
             <div class="empty">No deals yet. Tap Post a deal.</div>
           } @else {
             <div class="rotate-bar">
@@ -70,7 +70,7 @@
                   type="checkbox"
                   name="dealsRotate"
                   [ngModel]="rotateDealsOn"
-                  (ngModelChange)="setRotateDeals($event); saveRotateOnly()"
+                  (ngModelChange)="setRotateDeals($event)"
                   [disabled]="busy()"
                 />
                 Rotate live deals
@@ -85,18 +85,18 @@
                     max="600"
                     name="dealsRotateSec"
                     [(ngModel)]="rotateSecondsDraft"
-                    (change)="saveRotateOnly()"
+                    (ngModelChange)="markRotateDirty()"
                     [disabled]="busy()"
                   />
                   <span>sec</span>
                 </label>
               }
               <p class="hint">
-                Turn on more than one deal with Add to TV, then enable rotate.
+                Add deals to TV, optionally rotate, then tap Save.
               </p>
             </div>
             <div class="deal-list">
-              @for (item of shop().media; track item.id) {
+              @for (item of mediaDraft; track item.id) {
                 <article class="deal-row" [class.active]="item.active">
                   <img
                     [src]="thumbUrl(item)"
@@ -220,6 +220,21 @@
                   </div>
                 </article>
               }
+            </div>
+            <div class="save-row deals-save" [class.dirty]="dealsDirty">
+              @if (dealsDirty) {
+                <button type="button" class="btn ghost wide" (click)="discardDealChanges()" [disabled]="busy()">
+                  Discard
+                </button>
+              }
+              <button
+                type="button"
+                class="btn primary wide"
+                (click)="saveDeals(false)"
+                [disabled]="busy() || !dealsDirty"
+              >
+                {{ dealsDirty ? 'Save to TV' : 'Saved' }}
+              </button>
             </div>
           }
         </section>
