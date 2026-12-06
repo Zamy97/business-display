@@ -69,7 +69,8 @@ app-weather-effects {
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, var(--card-width)) minmax(0, 1fr) minmax(0, var(--weather-wide));
-  align-items: start;
+  /* Stretch so weather column matches left (clock/prayer/shop) height */
+  align-items: stretch;
   column-gap: 20px;
   overflow: visible;
 }
@@ -111,10 +112,11 @@ app-weather-effects {
   max-width: var(--weather-wide);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   justify-self: end;
-  align-self: start;
+  align-self: stretch;
   min-height: 0;
+  height: 100%;
   overflow: visible;
 }
 
@@ -125,7 +127,11 @@ app-weather-effects {
 .region.top-right app-weather {
   width: 100%;
   max-width: var(--weather-wide);
-  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .region.bottom-bar {
@@ -253,8 +259,9 @@ app-weather-effects {
   width: auto;
   max-width: 520px;
   margin-left: 0;
-  align-self: start;
+  align-self: stretch;
   justify-self: end;
+  height: 100%;
   max-height: 100%;
   position: relative;
   z-index: 2;
