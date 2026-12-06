@@ -64,6 +64,37 @@
           @if (!shop().media.length) {
             <div class="empty">No deals yet. Tap Post a deal.</div>
           } @else {
+            <div class="rotate-bar">
+              <label class="toggle">
+                <input
+                  type="checkbox"
+                  name="dealsRotate"
+                  [ngModel]="rotateDealsOn"
+                  (ngModelChange)="setRotateDeals($event); saveRotateOnly()"
+                  [disabled]="busy()"
+                />
+                Rotate live deals
+              </label>
+              @if (rotateDealsOn) {
+                <label class="rotate-sec">
+                  <span>every</span>
+                  <input
+                    class="control"
+                    type="number"
+                    min="5"
+                    max="600"
+                    name="dealsRotateSec"
+                    [(ngModel)]="rotateSecondsDraft"
+                    (change)="saveRotateOnly()"
+                    [disabled]="busy()"
+                  />
+                  <span>sec</span>
+                </label>
+              }
+              <p class="hint">
+                Turn on more than one deal with Add to TV, then enable rotate.
+              </p>
+            </div>
             <div class="deal-list">
               @for (item of shop().media; track item.id) {
                 <article class="deal-row" [class.active]="item.active">
@@ -89,9 +120,18 @@
                         <button type="button" class="btn ghost sm" (click)="deactivate(item)" [disabled]="busy()">
                           Take off
                         </button>
+                        <button
+                          type="button"
+                          class="btn ghost sm"
+                          (click)="showOnly(item)"
+                          [disabled]="busy() || liveDealCount() < 2"
+                          title="Turn off every other deal"
+                        >
+                          Only this
+                        </button>
                       } @else {
-                        <button type="button" class="btn primary sm" (click)="showOnly(item)" [disabled]="busy()">
-                          Show on TV
+                        <button type="button" class="btn primary sm" (click)="activate(item)" [disabled]="busy()">
+                          Add to TV
                         </button>
                       }
                       <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">

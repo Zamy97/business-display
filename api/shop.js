@@ -553,10 +553,9 @@ module.exports = async function handler(req, res) {
           allowOverwrite: true,
         });
         const makeActive = activate !== false;
+        // Replacing a photo does not kick other live deals off (needed for rotation).
         const media = (shop.media || []).map((item) => {
-          if (item.id !== existing.id) {
-            return makeActive ? { ...item, active: false } : item;
-          }
+          if (item.id !== existing.id) return item;
           const next = {
             ...item,
             pathname,
@@ -583,9 +582,7 @@ module.exports = async function handler(req, res) {
         addRandomSuffix: false,
       });
       const makeActive = activate !== false;
-      const media = (shop.media || []).map((item) =>
-        makeActive ? { ...item, active: false } : item
-      );
+      const media = [...(shop.media || [])];
       media.unshift({
         id,
         pathname,

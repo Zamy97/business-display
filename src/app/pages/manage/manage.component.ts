@@ -304,11 +304,16 @@ export class ManageComponent implements OnInit, OnDestroy {
       });
   }
 
+  liveDealCount(): number {
+    return (this.shop().media || []).filter((m) => m.active).length;
+  }
+
   activate(item: DealMedia): void {
+    // Keep other live deals on so rotation can use more than one.
     const media = this.shop().media.map((m) =>
       m.id === item.id ? { ...m, active: true } : m
     );
-    this.savePatch({ media }, 'On the TV');
+    this.savePatch({ media }, 'Added to TV');
   }
 
   deactivate(item: DealMedia): void {
@@ -321,6 +326,17 @@ export class ManageComponent implements OnInit, OnDestroy {
   showOnly(item: DealMedia): void {
     const media = this.shop().media.map((m) => ({ ...m, active: m.id === item.id }));
     this.savePatch({ media }, 'Showing only this deal');
+  }
+
+  saveRotateOnly(): void {
+    const seconds = this.rotateDealsOn
+      ? Math.max(5, Math.min(600, Number(this.rotateSecondsDraft) || 20))
+      : 0;
+    this.rotateSecondsDraft = seconds;
+    this.savePatch(
+      { rotateSeconds: seconds },
+      seconds > 0 ? `Rotating every ${seconds}s` : 'Rotation off'
+    );
   }
 
   remove(item: DealMedia): void {
