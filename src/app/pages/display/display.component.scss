@@ -14,19 +14,27 @@
 }
 
 .mirror {
-  --display-scale: 1.25;
+  --display-scale: 1.2;
   position: relative;
   width: calc(100vw / var(--display-scale));
   height: calc(100dvh / var(--display-scale));
   max-height: calc(100dvh / var(--display-scale));
   zoom: var(--display-scale);
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(260px, 420px);
-  gap: 16px;
-  padding: 14px 16px;
+  grid-template-columns: minmax(210px, 250px) minmax(0, 1.55fr) minmax(240px, 320px);
+  gap: 14px;
+  padding: 12px 14px;
   box-sizing: border-box;
   overflow: hidden;
   background: #0b0907;
+}
+
+app-weather-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
 }
 
 .manage-fab {
@@ -46,8 +54,11 @@
 }
 
 .col {
+  position: relative;
+  z-index: 2;
   min-width: 0;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -72,6 +83,17 @@
 .col.center app-promo {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.col.right app-weather {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .shop-meta {
@@ -86,7 +108,7 @@
   .mirror {
     --display-scale: 1;
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(220px, 1fr) auto;
+    grid-template-rows: auto minmax(240px, 1fr) auto;
     height: 100dvh;
     max-height: none;
     zoom: 1;
