@@ -234,14 +234,17 @@ function mediaPath(shopId, fileId) {
   return `${mediaPrefix(shopId)}${fileId}`;
 }
 
-function mediaProxyUrl(shopId, fileId) {
-  return `/api/shops/${shopId}/media/${encodeURIComponent(fileId)}`;
+function mediaProxyUrl(shopId, fileId, cacheKey) {
+  const base = `/api/shops/${shopId}/media/${encodeURIComponent(fileId)}`;
+  const bust = cacheKey ? `?v=${encodeURIComponent(String(cacheKey).replace(/\D/g, '').slice(-12) || '1')}` : '';
+  return `${base}${bust}`;
 }
 
 function withProxyMediaUrls(shopId, shop) {
   const media = (shop.media || []).map((item) => ({
     ...item,
-    url: mediaProxyUrl(shopId, item.id),
+    // Bust browser cache so a failed/hung upload attempt can't stick a broken thumbnail.
+    url: mediaProxyUrl(shopId, item.id, item.createdAt || item.id),
   }));
   return { ...shop, media };
 }
@@ -597,14 +600,29 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'media' && fileId) {
-      if (req.method === 'GET') {
+      if (req.method === 'GET' || req.method === 'HEAD') {
         const shop = await getShop(shopId);
-        const target = (shop.media || []).find((m) => m.id === fileId);
+        const decodedId = decodeURIComponent(fileId);
+        const target = (shop.media || []).find(
+          (m) => m.id === fileId || m.id === decodedId
+        );
         if (!target) return sendJson(res, 404, { error: 'Media not found' });
-        return streamPrivateBlob(res, target.pathname || mediaPath(shopId, fileId));
+        if (req.method === 'HEAD') {
+          const pathname = target.pathname || mediaPath(shopId, target.id);
+          const result = await get(pathname, { access: BLOB_ACCESS });
+          if (!result || result.statusCode !== 200) {
+            return sendJson(res, 404, { error: 'File not found' });
+          }
+          res.statusCode = 200;
+          res.setHeader('Content-Type', result.blob?.contentType || 'image/jpeg');
+          res.setHeader('Cache-Control', 'private, max-age=300');
+          res.end();
+          return undefined;
+        }
+        return streamPrivateBlob(res, target.pathname || mediaPath(shopId, target.id));
       }
       if (req.method !== 'DELETE') {
-        res.setHeader('Allow', 'GET, DELETE');
+        res.setHeader('Allow', 'GET, HEAD, DELETE');
         return sendJson(res, 405, { error: 'Method not allowed' });
       }
       if (!isAuthed(req, shopId)) return sendJson(res, 401, { error: 'PIN login required' });

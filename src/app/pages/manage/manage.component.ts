@@ -98,6 +98,7 @@ export class ManageComponent implements OnInit, OnDestroy {
   composerStartsAt = '';
   composerEndsAt = '';
   replaceDealId = '';
+  private thumbRetries = new Set<string>();
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -113,6 +114,20 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   setTab(next: ManageTab): void {
     this.tab = next;
+  }
+
+  thumbUrl(item: DealMedia): string {
+    return item.url || '';
+  }
+
+  onThumbError(item: DealMedia, event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (!img || !item?.id || this.thumbRetries.has(item.id)) return;
+    this.thumbRetries.add(item.id);
+    const base = (item.url || '').split('?')[0];
+    if (!base) return;
+    // One forced reload in case a hung upload left a bad cached response.
+    img.src = `${base}?retry=${Date.now()}`;
   }
 
   get rotateDealsOn(): boolean {

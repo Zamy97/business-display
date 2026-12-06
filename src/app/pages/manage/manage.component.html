@@ -67,7 +67,11 @@
             <div class="deal-list">
               @for (item of shop().media; track item.id) {
                 <article class="deal-row" [class.active]="item.active">
-                  <img [src]="item.url" [alt]="item.caption || 'Deal'" />
+                  <img
+                    [src]="thumbUrl(item)"
+                    [alt]="item.caption || 'Deal'"
+                    (error)="onThumbError(item, $event)"
+                  />
                   <div class="deal-main">
                     <div class="deal-meta">
                       @if (item.active) {
