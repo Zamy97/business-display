@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -6,6 +6,7 @@ import { DealMedia, ShopConfig, SUNSPIRE_DEFAULTS } from '../../core/models/shop
 import { ShopService } from '../../core/services/shop.service';
 
 type ManageTab = 'deals' | 'shop' | 'screen';
+type SchedulePreset = 'now' | 'today' | 'weekend' | 'custom';
 
 function toLocalInput(iso?: string): string {
   if (!iso) return '';
@@ -22,6 +23,47 @@ function fromLocalInput(value: string): string | undefined {
   const ms = Date.parse(trimmed);
   if (Number.isNaN(ms)) return undefined;
   return new Date(ms).toISOString();
+}
+
+function endOfLocalDay(base = new Date()): Date {
+  const d = new Date(base);
+  d.setHours(23, 59, 0, 0);
+  return d;
+}
+
+function weekendRange(now = new Date()): { start: Date; end: Date } {
+  const day = now.getDay(); // 0 Sun … 6 Sat
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  if (day === 0) {
+    // Sunday — weekend is today only remaining
+  } else if (day === 6) {
+    // Saturday — through Sunday
+  } else {
+    // Weekday — next Saturday
+    const daysUntilSat = 6 - day;
+    start.setDate(start.getDate() + daysUntilSat);
+  }
+  const end = new Date(start);
+  if (day === 0) {
+    // already Sunday
+  } else if (start.getDay() === 6) {
+    end.setDate(end.getDate() + 1);
+  }
+  return { start: start < now ? now : start, end: endOfLocalDay(end) };
+}
+
+function isLiveNow(item: DealMedia, nowMs = Date.now()): boolean {
+  if (!item.active || !item.url) return false;
+  if (item.startsAt) {
+    const start = Date.parse(item.startsAt);
+    if (!Number.isNaN(start) && nowMs < start) return false;
+  }
+  if (item.endsAt) {
+    const end = Date.parse(item.endsAt);
+    if (!Number.isNaN(end) && nowMs > end) return false;
+  }
+  return true;
 }
 
 @Component({
@@ -42,15 +84,28 @@ export class ManageComponent implements OnInit, OnDestroy {
   unlocked = signal(false);
   busy = signal(false);
   message = signal('');
-  caption = '';
-  uploadStartsAt = '';
-  uploadEndsAt = '';
-  showUploadTimes = false;
   rotateSecondsDraft = 20;
   tab: ManageTab = 'deals';
   expandedDealId = '';
+  showAdvanced = false;
   draft = structuredClone(SUNSPIRE_DEFAULTS);
-  editDraft: Record<string, { caption: string; startsAt: string; endsAt: string }> = {};
+  editDraft: Record<string, { caption: string; startsAt: string; endsAt: string; preset: SchedulePreset }> =
+    {};
+
+  /** Story-style composer */
+  composerOpen = false;
+  composerFile: File | null = null;
+  composerPreview = '';
+  composerCaption = '';
+  composerPreset: SchedulePreset = 'now';
+  composerStartsAt = '';
+  composerEndsAt = '';
+  replaceDealId = '';
+
+  readonly liveDeal = computed(() => {
+    const media = this.shop().media || [];
+    return media.find((item) => isLiveNow(item)) || null;
+  });
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -61,6 +116,7 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.revokePreview();
   }
 
   setTab(next: ManageTab): void {
@@ -107,56 +163,137 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.shops.logout(this.shopId).subscribe({
       next: () => {
         this.unlocked.set(false);
+        this.closeComposer();
         this.message.set('Locked');
       },
     });
   }
 
-  onFile(event: Event): void {
+  openComposerPicker(fileInput: HTMLInputElement, replaceId = ''): void {
+    this.replaceDealId = replaceId;
+    fileInput.value = '';
+    fileInput.click();
+  }
+
+  onComposerFile(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
+    if (!/^image\/(jpeg|jpg|png|webp|gif)$/i.test(file.type || '')) {
+      this.message.set('Please choose a JPG, PNG, WebP, or GIF');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      this.message.set('Image must be under 8MB');
+      return;
+    }
+    this.revokePreview();
+    this.composerFile = file;
+    this.composerPreview = URL.createObjectURL(file);
+    this.composerOpen = true;
+    this.composerCaption = '';
+    this.composerPreset = 'now';
+    this.composerStartsAt = '';
+    this.composerEndsAt = '';
+    if (this.replaceDealId) {
+      const existing = this.shop().media.find((m) => m.id === this.replaceDealId);
+      if (existing) {
+        this.composerCaption = existing.caption || '';
+        const draft = this.editDraft[existing.id];
+        if (draft) {
+          this.composerPreset = draft.preset;
+          this.composerStartsAt = draft.startsAt;
+          this.composerEndsAt = draft.endsAt;
+        }
+      }
+    }
+    input.value = '';
+  }
+
+  setComposerPreset(preset: SchedulePreset): void {
+    this.composerPreset = preset;
+    if (preset === 'custom') return;
+    const range = this.rangeForPreset(preset);
+    this.composerStartsAt = range.startsAt;
+    this.composerEndsAt = range.endsAt;
+  }
+
+  setEditPreset(item: DealMedia, preset: SchedulePreset): void {
+    const draft = this.editDraft[item.id] || {
+      caption: item.caption || '',
+      startsAt: '',
+      endsAt: '',
+      preset: 'now' as SchedulePreset,
+    };
+    if (preset === 'custom') {
+      this.editDraft[item.id] = { ...draft, preset: 'custom' };
+      return;
+    }
+    const range = this.rangeForPreset(preset);
+    this.editDraft[item.id] = {
+      ...draft,
+      preset,
+      startsAt: range.startsAt,
+      endsAt: range.endsAt,
+    };
+  }
+
+  closeComposer(): void {
+    this.composerOpen = false;
+    this.composerFile = null;
+    this.replaceDealId = '';
+    this.revokePreview();
+  }
+
+  shareToTv(): void {
+    if (!this.composerFile || this.busy()) return;
+    const range = this.scheduleFromPreset(
+      this.composerPreset,
+      this.composerStartsAt,
+      this.composerEndsAt
+    );
+    if (range.error) {
+      this.message.set(range.error);
+      return;
+    }
     this.busy.set(true);
-    this.message.set('Uploading…');
+    this.message.set('Posting to TV…');
     this.shops
-      .uploadMedia(this.shopId, file, {
-        caption: this.caption,
+      .uploadMedia(this.shopId, this.composerFile, {
+        caption: this.composerCaption,
         activate: true,
-        startsAt: fromLocalInput(this.uploadStartsAt),
-        endsAt: fromLocalInput(this.uploadEndsAt),
+        startsAt: range.startsAt,
+        endsAt: range.endsAt,
+        replaceId: this.replaceDealId || undefined,
       })
       .subscribe({
         next: (shop) => {
           this.shop.set(shop);
           this.syncEditDraft(shop.media || []);
-          this.caption = '';
-          this.uploadStartsAt = '';
-          this.uploadEndsAt = '';
-          this.showUploadTimes = false;
           this.busy.set(false);
-          this.message.set('Deal is live on the display');
-          input.value = '';
+          this.closeComposer();
+          this.expandedDealId = '';
+          this.message.set('Live on the TV');
         },
         error: (err) => {
           this.busy.set(false);
-          this.message.set(err?.error?.error || 'Upload failed');
-          input.value = '';
+          this.message.set(err?.error?.error || 'Could not post deal');
         },
       });
   }
 
   activate(item: DealMedia): void {
     const media = this.shop().media.map((m) => ({ ...m, active: m.id === item.id }));
-    this.savePatch({ media });
+    this.savePatch({ media }, 'Showing on TV');
   }
 
   activateAll(): void {
     const media = this.shop().media.map((m) => ({ ...m, active: true }));
-    this.savePatch({ media });
+    this.savePatch({ media }, 'All deals will rotate');
   }
 
   remove(item: DealMedia): void {
-    if (!confirm('Delete this deal image?')) return;
+    if (!confirm('Delete this deal?')) return;
     this.busy.set(true);
     this.shops.deleteMedia(this.shopId, item.id).subscribe({
       next: (shop) => {
@@ -173,36 +310,39 @@ export class ManageComponent implements OnInit, OnDestroy {
     });
   }
 
-  saveRotation(): void {
-    const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
-    this.rotateSecondsDraft = seconds;
-    this.savePatch({ rotateSeconds: seconds });
-  }
-
   saveDeal(item: DealMedia): void {
-    const draft = this.editDraft[item.id] || { caption: '', startsAt: '', endsAt: '' };
-    const startsAt = fromLocalInput(draft.startsAt);
-    const endsAt = fromLocalInput(draft.endsAt);
-    if (startsAt && endsAt && Date.parse(startsAt) > Date.parse(endsAt)) {
-      this.message.set('End time must be after start time');
+    const draft = this.editDraft[item.id] || {
+      caption: '',
+      startsAt: '',
+      endsAt: '',
+      preset: 'now' as SchedulePreset,
+    };
+    const range = this.scheduleFromPreset(draft.preset, draft.startsAt, draft.endsAt);
+    if (range.error) {
+      this.message.set(range.error);
       return;
     }
     const caption = String(draft.caption || '').trim().slice(0, 120);
     const media = this.shop().media.map((m) => {
       if (m.id !== item.id) return m;
       const next: DealMedia = { ...m, caption };
-      if (startsAt) next.startsAt = startsAt;
+      if (range.startsAt) next.startsAt = range.startsAt;
       else delete next.startsAt;
-      if (endsAt) next.endsAt = endsAt;
+      if (range.endsAt) next.endsAt = range.endsAt;
       else delete next.endsAt;
       return next;
     });
-    this.savePatch({ media });
+    this.savePatch({ media }, 'Deal updated');
   }
 
   clearSchedule(item: DealMedia): void {
-    const current = this.editDraft[item.id] || { caption: item.caption || '', startsAt: '', endsAt: '' };
-    this.editDraft[item.id] = { ...current, startsAt: '', endsAt: '' };
+    const current = this.editDraft[item.id] || {
+      caption: item.caption || '',
+      startsAt: '',
+      endsAt: '',
+      preset: 'now' as SchedulePreset,
+    };
+    this.editDraft[item.id] = { ...current, preset: 'now', startsAt: '', endsAt: '' };
     const media = this.shop().media.map((m) => {
       if (m.id !== item.id) return m;
       const next: DealMedia = { ...m };
@@ -210,7 +350,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       delete next.endsAt;
       return next;
     });
-    this.savePatch({ media });
+    this.savePatch({ media }, 'Schedule cleared');
   }
 
   scheduleStatus(item: DealMedia): string {
@@ -238,38 +378,86 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   saveShopInfo(): void {
     const s = this.draft;
-    this.savePatch({
-      name: s.name,
-      tagline: s.tagline,
-      address: s.address,
-      phone: s.phone,
-      hours: (s.hours || [])
-        .map((row) => ({
-          label: String(row.label || '').trim(),
-          value: String(row.value || '').trim(),
-        }))
-        .filter((row) => row.label || row.value),
-      googleReviewUrl: String(s.googleReviewUrl || '').trim(),
-      instagramHandle: String(s.instagramHandle || '')
-        .trim()
-        .replace(/^@+/, ''),
-    });
+    this.savePatch(
+      {
+        name: s.name,
+        tagline: s.tagline,
+        address: s.address,
+        phone: s.phone,
+        hours: (s.hours || [])
+          .map((row) => ({
+            label: String(row.label || '').trim(),
+            value: String(row.value || '').trim(),
+          }))
+          .filter((row) => row.label || row.value),
+        googleReviewUrl: String(s.googleReviewUrl || '').trim(),
+        instagramHandle: String(s.instagramHandle || '')
+          .trim()
+          .replace(/^@+/, ''),
+      },
+      'Shop info saved'
+    );
   }
 
   saveScreen(): void {
     const s = this.draft;
     const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
     this.rotateSecondsDraft = seconds;
-    this.savePatch({
-      openWeatherApiKey: s.openWeatherApiKey,
-      weatherUnits: s.weatherUnits,
-      prayerMethod: s.prayerMethod,
-      asr: s.asr,
-      prayerShowSunrise: s.prayerShowSunrise,
-      coords: s.coords,
-      rotateSeconds: seconds,
-      modules: s.modules,
-    });
+    this.savePatch(
+      {
+        openWeatherApiKey: s.openWeatherApiKey,
+        weatherUnits: s.weatherUnits,
+        prayerMethod: s.prayerMethod,
+        asr: s.asr,
+        prayerShowSunrise: s.prayerShowSunrise,
+        coords: s.coords,
+        rotateSeconds: seconds,
+        modules: s.modules,
+      },
+      'Screen settings saved'
+    );
+  }
+
+  private rangeForPreset(preset: SchedulePreset): { startsAt: string; endsAt: string } {
+    if (preset === 'today') {
+      return { startsAt: '', endsAt: toLocalInput(endOfLocalDay().toISOString()) };
+    }
+    if (preset === 'weekend') {
+      const { start, end } = weekendRange();
+      return {
+        startsAt: toLocalInput(start.toISOString()),
+        endsAt: toLocalInput(end.toISOString()),
+      };
+    }
+    return { startsAt: '', endsAt: '' };
+  }
+
+  private scheduleFromPreset(
+    preset: SchedulePreset,
+    startsAtInput: string,
+    endsAtInput: string
+  ): { startsAt?: string; endsAt?: string; error?: string } {
+    if (preset === 'custom') {
+      const startsAt = fromLocalInput(startsAtInput);
+      const endsAt = fromLocalInput(endsAtInput);
+      if (startsAt && endsAt && Date.parse(startsAt) > Date.parse(endsAt)) {
+        return { error: 'End time must be after start time' };
+      }
+      return { startsAt, endsAt };
+    }
+    if (preset === 'now') return {};
+    if (preset === 'today') {
+      return { endsAt: endOfLocalDay().toISOString() };
+    }
+    const { start, end } = weekendRange();
+    return { startsAt: start.toISOString(), endsAt: end.toISOString() };
+  }
+
+  private revokePreview(): void {
+    if (this.composerPreview) {
+      URL.revokeObjectURL(this.composerPreview);
+      this.composerPreview = '';
+    }
   }
 
   private normalizeDraft(shop: ShopConfig): ShopConfig {
@@ -288,19 +476,33 @@ export class ManageComponent implements OnInit, OnDestroy {
     return draft;
   }
 
+  private detectPreset(item: DealMedia): SchedulePreset {
+    if (!item.startsAt && !item.endsAt) return 'now';
+    if (!item.startsAt && item.endsAt) {
+      const end = Date.parse(item.endsAt);
+      const eod = endOfLocalDay().getTime();
+      if (!Number.isNaN(end) && Math.abs(end - eod) < 2 * 60 * 1000) return 'today';
+    }
+    return 'custom';
+  }
+
   private syncEditDraft(media: DealMedia[]): void {
-    const next: Record<string, { caption: string; startsAt: string; endsAt: string }> = {};
+    const next: Record<
+      string,
+      { caption: string; startsAt: string; endsAt: string; preset: SchedulePreset }
+    > = {};
     for (const item of media) {
       next[item.id] = {
         caption: item.caption || '',
         startsAt: toLocalInput(item.startsAt),
         endsAt: toLocalInput(item.endsAt),
+        preset: this.detectPreset(item),
       };
     }
     this.editDraft = next;
   }
 
-  private savePatch(patch: Partial<ShopConfig>): void {
+  private savePatch(patch: Partial<ShopConfig>, okMessage = 'Saved'): void {
     this.busy.set(true);
     this.shops.patchShop(this.shopId, patch).subscribe({
       next: (shop) => {
@@ -310,7 +512,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.syncEditDraft(shop.media || []);
         this.unlocked.set(true);
         this.busy.set(false);
-        this.message.set('Saved');
+        this.message.set(okMessage);
       },
       error: (err) => {
         this.busy.set(false);

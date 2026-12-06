@@ -1,9 +1,9 @@
-<div class="page">
+<div class="page" [class.composer-open]="composerOpen">
   <header class="top">
     <div>
       <p class="eyebrow">Staff manage</p>
       <h1>{{ shop().name }}</h1>
-      <p class="sub">Simple controls for what customers see on the TV.</p>
+      <p class="sub">Post deals to the TV like an Instagram story.</p>
     </div>
     <div class="top-actions">
       <a class="btn ghost" [routerLink]="['/', shopId]">View TV</a>
@@ -16,7 +16,7 @@
   @if (!unlocked()) {
     <section class="card pin-card">
       <h2>Enter staff PIN</h2>
-      <p class="hint">Unlock to manage deals, hours, and the TV screen.</p>
+      <p class="hint">Unlock to post deals and update shop info.</p>
       <form (ngSubmit)="login()" class="pin-row">
         <input
           class="control"
@@ -38,57 +38,50 @@
       <button type="button" [class.active]="tab === 'screen'" (click)="setTab('screen')">Screen</button>
     </nav>
 
+    <input
+      #picker
+      class="sr-only"
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/gif"
+      (change)="onComposerFile($event)"
+    />
+
     @if (tab === 'deals') {
-      <section class="card">
+      <section class="card live-card">
         <div class="section-head">
           <div>
-            <h2>Post a new deal</h2>
-            <p class="hint">Takes effect on the TV within about 30 seconds.</p>
+            <h2>On the TV now</h2>
+            <p class="hint">What customers are seeing.</p>
           </div>
         </div>
-
-        <label class="field">
-          <span class="label">Caption</span>
-          <input
-            class="control"
-            type="text"
-            name="caption"
-            [(ngModel)]="caption"
-            placeholder="Optional · e.g. December latte special"
-          />
-        </label>
-
-        <button type="button" class="linkish" (click)="showUploadTimes = !showUploadTimes">
-          {{ showUploadTimes ? 'Hide schedule' : 'Schedule this deal (optional)' }}
-        </button>
-
-        @if (showUploadTimes) {
-          <div class="timing-grid">
-            <label class="field">
-              <span class="label">Show from</span>
-              <input class="control" type="datetime-local" name="uploadStart" [(ngModel)]="uploadStartsAt" />
-            </label>
-            <label class="field">
-              <span class="label">Show until</span>
-              <input class="control" type="datetime-local" name="uploadEnd" [(ngModel)]="uploadEndsAt" />
-            </label>
+        @if (liveDeal(); as live) {
+          <div class="live-now">
+            <img [src]="live.url" [alt]="live.caption || 'Live deal'" />
+            <div>
+              <span class="badge">Live</span>
+              <p class="deal-caption">{{ live.caption || 'No caption' }}</p>
+            </div>
           </div>
+        } @else {
+          <div class="empty soft">Nothing live yet. Post a deal below.</div>
         }
-
-        <label class="upload">
-          <strong>Tap to choose a photo</strong>
-          <span>JPG, PNG, or WebP · under 8MB</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFile($event)" />
-        </label>
       </section>
+
+      <button
+        type="button"
+        class="story-cta"
+        (click)="openComposerPicker(picker)"
+        [disabled]="busy()"
+      >
+        <strong>Post a deal</strong>
+        <span>Take a photo or choose from your library</span>
+      </button>
 
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>Current deals</h2>
-            <p class="hint">
-              {{ shop().media.length }} saved · tap “Show on TV” to make one active
-            </p>
+            <h2>Saved deals</h2>
+            <p class="hint">{{ shop().media.length }} total</p>
           </div>
           @if (shop().media.length > 1) {
             <button type="button" class="btn ghost sm" (click)="activateAll()">Rotate all</button>
@@ -96,7 +89,7 @@
         </div>
 
         @if (!shop().media.length) {
-          <div class="empty">No deals yet. Upload a photo above.</div>
+          <div class="empty">No deals yet.</div>
         }
 
         <div class="deal-list">
@@ -128,6 +121,14 @@
 
                 @if (expandedDealId === item.id) {
                   <div class="deal-edit">
+                    <button
+                      type="button"
+                      class="btn ghost wide-sm"
+                      (click)="openComposerPicker(picker, item.id)"
+                    >
+                      Change photo
+                    </button>
+
                     <label class="field">
                       <span class="label">Caption</span>
                       <input
@@ -136,29 +137,68 @@
                         [name]="'caption-' + item.id"
                         [(ngModel)]="editDraft[item.id].caption"
                         maxlength="120"
-                        placeholder="Optional caption on the TV"
+                        placeholder="Optional caption"
                       />
                     </label>
-                    <div class="timing-grid">
-                      <label class="field">
-                        <span class="label">Show from</span>
-                        <input
-                          class="control"
-                          type="datetime-local"
-                          [name]="'start-' + item.id"
-                          [(ngModel)]="editDraft[item.id].startsAt"
-                        />
-                      </label>
-                      <label class="field">
-                        <span class="label">Show until</span>
-                        <input
-                          class="control"
-                          type="datetime-local"
-                          [name]="'end-' + item.id"
-                          [(ngModel)]="editDraft[item.id].endsAt"
-                        />
-                      </label>
+
+                    <div class="chip-row" role="group" aria-label="Schedule">
+                      <button
+                        type="button"
+                        class="chip"
+                        [class.active]="editDraft[item.id].preset === 'now'"
+                        (click)="setEditPreset(item, 'now')"
+                      >
+                        Now
+                      </button>
+                      <button
+                        type="button"
+                        class="chip"
+                        [class.active]="editDraft[item.id].preset === 'today'"
+                        (click)="setEditPreset(item, 'today')"
+                      >
+                        Today only
+                      </button>
+                      <button
+                        type="button"
+                        class="chip"
+                        [class.active]="editDraft[item.id].preset === 'weekend'"
+                        (click)="setEditPreset(item, 'weekend')"
+                      >
+                        This weekend
+                      </button>
+                      <button
+                        type="button"
+                        class="chip"
+                        [class.active]="editDraft[item.id].preset === 'custom'"
+                        (click)="setEditPreset(item, 'custom')"
+                      >
+                        Custom
+                      </button>
                     </div>
+
+                    @if (editDraft[item.id].preset === 'custom') {
+                      <div class="timing-grid">
+                        <label class="field">
+                          <span class="label">From</span>
+                          <input
+                            class="control"
+                            type="datetime-local"
+                            [name]="'start-' + item.id"
+                            [(ngModel)]="editDraft[item.id].startsAt"
+                          />
+                        </label>
+                        <label class="field">
+                          <span class="label">Until</span>
+                          <input
+                            class="control"
+                            type="datetime-local"
+                            [name]="'end-' + item.id"
+                            [(ngModel)]="editDraft[item.id].endsAt"
+                          />
+                        </label>
+                      </div>
+                    }
+
                     <div class="inline-actions">
                       <button type="button" class="btn primary sm" (click)="saveDeal(item)" [disabled]="busy()">
                         Save changes
@@ -266,7 +306,7 @@
             placeholder="Paste the link from Google Business"
           />
         </label>
-        <p class="tip">Tip: In Google Business Profile → Ask for reviews → copy that link.</p>
+        <p class="tip">Tip: Google Business Profile → Ask for reviews → copy that link.</p>
         <label class="field">
           <span class="label">Instagram username</span>
           <div class="prefix-input">
@@ -292,27 +332,6 @@
       <section class="card">
         <div class="section-head">
           <div>
-            <h2>Deal rotation</h2>
-            <p class="hint">When more than one deal is active.</p>
-          </div>
-        </div>
-        <label class="field">
-          <span class="label">Seconds per image</span>
-          <input
-            class="control narrow"
-            type="number"
-            min="0"
-            max="600"
-            name="rotateSeconds"
-            [(ngModel)]="rotateSecondsDraft"
-          />
-        </label>
-        <p class="tip">Use 0 to keep only the first active deal on screen.</p>
-      </section>
-
-      <section class="card">
-        <div class="section-head">
-          <div>
             <h2>What’s on the TV</h2>
             <p class="hint">Turn sections on or off.</p>
           </div>
@@ -331,33 +350,145 @@
         </div>
       </section>
 
-      <section class="card">
-        <div class="section-head">
-          <div>
-            <h2>Weather</h2>
-            <p class="hint">Only needed if Weather is turned on above.</p>
+      <button type="button" class="linkish" (click)="showAdvanced = !showAdvanced">
+        {{ showAdvanced ? 'Hide advanced' : 'Advanced settings' }}
+      </button>
+
+      @if (showAdvanced) {
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Deal rotation</h2>
+              <p class="hint">When more than one deal is active.</p>
+            </div>
           </div>
-        </div>
-        <label class="field">
-          <span class="label">OpenWeather API key</span>
-          <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
-        </label>
-        <div class="coords">
           <label class="field">
-            <span class="label">Latitude</span>
-            <input class="control" type="number" [(ngModel)]="draft.coords.lat" name="lat" />
+            <span class="label">Seconds per image</span>
+            <input
+              class="control narrow"
+              type="number"
+              min="0"
+              max="600"
+              name="rotateSeconds"
+              [(ngModel)]="rotateSecondsDraft"
+            />
           </label>
+          <p class="tip">Use 0 to keep only the first active deal on screen.</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2>Weather</h2>
+              <p class="hint">Only if Weather is turned on.</p>
+            </div>
+          </div>
           <label class="field">
-            <span class="label">Longitude</span>
-            <input class="control" type="number" [(ngModel)]="draft.coords.lon" name="lon" />
+            <span class="label">OpenWeather API key</span>
+            <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
           </label>
-        </div>
-      </section>
+          <div class="coords">
+            <label class="field">
+              <span class="label">Latitude</span>
+              <input class="control" type="number" [(ngModel)]="draft.coords.lat" name="lat" />
+            </label>
+            <label class="field">
+              <span class="label">Longitude</span>
+              <input class="control" type="number" [(ngModel)]="draft.coords.lon" name="lon" />
+            </label>
+          </div>
+        </section>
+      }
 
       <button type="button" class="btn primary wide" (click)="saveScreen()" [disabled]="busy()">
         Save screen settings
       </button>
     }
+  }
+
+  @if (composerOpen) {
+    <div class="composer" role="dialog" aria-modal="true" aria-label="Post deal">
+      <div class="composer-top">
+        <button type="button" class="btn ghost sm" (click)="closeComposer()" [disabled]="busy()">Cancel</button>
+        <strong>{{ replaceDealId ? 'Update deal' : 'New deal' }}</strong>
+        <button type="button" class="btn primary sm" (click)="shareToTv()" [disabled]="busy() || !composerFile">
+          Share
+        </button>
+      </div>
+
+      <div class="composer-stage">
+        @if (composerPreview) {
+          <img [src]="composerPreview" alt="Deal preview" />
+        }
+      </div>
+
+      <div class="composer-sheet">
+        <label class="field">
+          <span class="label">Caption</span>
+          <input
+            class="control"
+            type="text"
+            name="composerCaption"
+            [(ngModel)]="composerCaption"
+            maxlength="120"
+            placeholder="Add a caption (optional)"
+          />
+        </label>
+
+        <p class="label">When should it show?</p>
+        <div class="chip-row" role="group" aria-label="When to show">
+          <button
+            type="button"
+            class="chip"
+            [class.active]="composerPreset === 'now'"
+            (click)="setComposerPreset('now')"
+          >
+            Now
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="composerPreset === 'today'"
+            (click)="setComposerPreset('today')"
+          >
+            Today only
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="composerPreset === 'weekend'"
+            (click)="setComposerPreset('weekend')"
+          >
+            This weekend
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="composerPreset === 'custom'"
+            (click)="setComposerPreset('custom')"
+          >
+            Custom
+          </button>
+        </div>
+
+        @if (composerPreset === 'custom') {
+          <div class="timing-grid">
+            <label class="field">
+              <span class="label">From</span>
+              <input class="control" type="datetime-local" name="composerStart" [(ngModel)]="composerStartsAt" />
+            </label>
+            <label class="field">
+              <span class="label">Until</span>
+              <input class="control" type="datetime-local" name="composerEnd" [(ngModel)]="composerEndsAt" />
+            </label>
+          </div>
+        }
+
+        <button type="button" class="btn primary wide" (click)="shareToTv()" [disabled]="busy() || !composerFile">
+          {{ busy() ? 'Posting…' : replaceDealId ? 'Update on TV' : 'Share to TV' }}
+        </button>
+      </div>
+    </div>
   }
 
   @if (message()) {

@@ -391,7 +391,8 @@ module.exports = async function handler(req, res) {
       } catch {
         return sendJson(res, 400, { error: 'Invalid JSON' });
       }
-      const { filename, contentType, dataBase64, caption, activate, startsAt, endsAt } = payload;
+      const { filename, contentType, dataBase64, caption, activate, startsAt, endsAt, replaceId } =
+        payload;
       if (!filename || !dataBase64) {
         return sendJson(res, 400, { error: 'filename and dataBase64 are required' });
       }
@@ -400,7 +401,6 @@ module.exports = async function handler(req, res) {
         .replace(/[^a-z0-9._-]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 80);
-      const id = `${Date.now()}-${safeName || 'deal'}`;
       const type = String(contentType || 'image/jpeg');
       if (!/^image\/(jpeg|jpg|png|webp|gif)$/i.test(type)) {
         return sendJson(res, 400, { error: 'Only JPG, PNG, WebP, or GIF images are allowed' });
@@ -410,19 +410,66 @@ module.exports = async function handler(req, res) {
       if (buffer.length > 8 * 1024 * 1024) {
         return sendJson(res, 400, { error: 'Image must be under 8MB' });
       }
+
+      const shop = await getShop(shopId);
+      const scheduledStart = normalizeScheduleIso(startsAt);
+      const scheduledEnd = normalizeScheduleIso(endsAt);
+      const replaceKey = replaceId ? String(replaceId) : '';
+      const existing = replaceKey
+        ? (shop.media || []).find((item) => item.id === replaceKey)
+        : null;
+
+      if (replaceKey && !existing) {
+        return sendJson(res, 404, { error: 'Deal not found' });
+      }
+
+      if (existing) {
+        const pathname = existing.pathname || mediaPath(shopId, existing.id);
+        try {
+          await del(pathname);
+        } catch {
+          // continue
+        }
+        await put(pathname, buffer, {
+          access: BLOB_ACCESS,
+          contentType: type,
+          addRandomSuffix: false,
+          allowOverwrite: true,
+        });
+        const makeActive = activate !== false;
+        const media = (shop.media || []).map((item) => {
+          if (item.id !== existing.id) {
+            return makeActive ? { ...item, active: false } : item;
+          }
+          const next = {
+            ...item,
+            pathname,
+            caption:
+              caption !== undefined ? String(caption || '').slice(0, 120) : item.caption || '',
+            active: makeActive || item.active,
+          };
+          if (scheduledStart) next.startsAt = scheduledStart;
+          else delete next.startsAt;
+          if (scheduledEnd) next.endsAt = scheduledEnd;
+          else delete next.endsAt;
+          return next;
+        });
+        const saved = withProxyMediaUrls(shopId, await saveShop(shopId, { ...shop, media }));
+        const updated = saved.media.find((item) => item.id === existing.id) || saved.media[0];
+        return sendJson(res, 200, { shop: saved, media: updated });
+      }
+
+      const id = `${Date.now()}-${safeName || 'deal'}`;
       const pathname = mediaPath(shopId, id);
       await put(pathname, buffer, {
         access: BLOB_ACCESS,
         contentType: type,
         addRandomSuffix: false,
       });
-      const shop = await getShop(shopId);
       const makeActive = activate !== false;
       const media = (shop.media || []).map((item) =>
         makeActive ? { ...item, active: false } : item
       );
-      const scheduledStart = normalizeScheduleIso(startsAt);
-      const scheduledEnd = normalizeScheduleIso(endsAt);
       media.unshift({
         id,
         pathname,
