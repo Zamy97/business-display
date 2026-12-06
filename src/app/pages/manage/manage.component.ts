@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import {
   DISPLAY_SCALE_OPTIONS,
@@ -83,6 +83,7 @@ function isLiveNow(item: DealMedia, nowMs = Date.now()): boolean {
 })
 export class ManageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly shops = inject(ShopService);
   private sub?: Subscription;
 
@@ -386,18 +387,18 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.draft.hours = (this.draft.hours || []).filter((_, i) => i !== index);
   }
 
-  saveShopInfo(): void {
+  saveShopInfo(andReturn = true): void {
     const s = this.draft;
     this.savePatch(
       {
-        name: s.name,
-        tagline: s.tagline,
-        address: s.address,
-        phone: s.phone,
+        name: String(s.name || '').trim(),
+        tagline: String(s.tagline || '').trim(),
+        address: String(s.address || '').trim(),
+        phone: String(s.phone || '').trim(),
         hours: (s.hours || [])
           .map((row) => ({
-            label: String(row.label || '').trim(),
-            value: String(row.value || '').trim(),
+            label: String(row.label || '').trim().slice(0, 40),
+            value: String(row.value || '').trim().slice(0, 40),
           }))
           .filter((row) => row.label || row.value),
         googleReviewUrl: String(s.googleReviewUrl || '').trim(),
@@ -405,34 +406,43 @@ export class ManageComponent implements OnInit, OnDestroy {
           .trim()
           .replace(/^@+/, ''),
       },
-      'Shop info saved'
+      'Shop info saved',
+      andReturn
     );
   }
 
-  saveScreen(): void {
+  saveScreen(andReturn = true): void {
     const s = this.draft;
     const seconds = Math.max(0, Math.min(600, Number(this.rotateSecondsDraft) || 0));
     this.rotateSecondsDraft = seconds;
-    const displayScale = snapDisplayScale(s.displayScale);
+    const displayScale = snapDisplayScale(Number(s.displayScale));
     const orientation = normalizeOrientation(s.orientation);
+    const lat = Number(s.coords?.lat);
+    const lon = Number(s.coords?.lon);
     this.draft.displayScale = displayScale;
     this.draft.orientation = orientation;
+    this.draft.timeFormat = Number(s.timeFormat) === 24 ? 24 : 12;
+    this.draft.coords = {
+      lat: Number.isFinite(lat) ? lat : SUNSPIRE_DEFAULTS.coords.lat,
+      lon: Number.isFinite(lon) ? lon : SUNSPIRE_DEFAULTS.coords.lon,
+    };
     this.savePatch(
       {
-        openWeatherApiKey: s.openWeatherApiKey,
-        weatherUnits: s.weatherUnits,
+        openWeatherApiKey: String(s.openWeatherApiKey || '').trim(),
+        weatherUnits: s.weatherUnits === 'metric' ? 'metric' : 'imperial',
         weatherEffects: !!s.weatherEffects,
-        prayerMethod: s.prayerMethod,
-        asr: s.asr,
-        prayerShowSunrise: s.prayerShowSunrise,
-        coords: s.coords,
-        timeFormat: s.timeFormat === 24 ? 24 : 12,
+        prayerMethod: s.prayerMethod || 'ISNA',
+        asr: s.asr === 'Standard' ? 'Standard' : 'Hanafi',
+        prayerShowSunrise: !!s.prayerShowSunrise,
+        coords: this.draft.coords,
+        timeFormat: this.draft.timeFormat,
         orientation,
         displayScale,
         rotateSeconds: seconds,
         modules: s.modules,
       },
-      'Screen settings saved'
+      'Screen settings saved',
+      andReturn
     );
   }
 
@@ -485,8 +495,18 @@ export class ManageComponent implements OnInit, OnDestroy {
     draft.instagramHandle = draft.instagramHandle || '';
     draft.orientation = normalizeOrientation(draft.orientation);
     draft.displayScale = snapDisplayScale(draft.displayScale ?? 1.4);
-    draft.timeFormat = draft.timeFormat === 24 ? 24 : 12;
+    draft.timeFormat = Number(draft.timeFormat) === 24 ? 24 : 12;
+    draft.asr = draft.asr === 'Standard' ? 'Standard' : 'Hanafi';
+    draft.prayerMethod = draft.prayerMethod || 'ISNA';
+    draft.prayerShowSunrise = draft.prayerShowSunrise !== false;
+    draft.weatherUnits = draft.weatherUnits === 'metric' ? 'metric' : 'imperial';
     draft.weatherEffects = draft.weatherEffects !== false;
+    const lat = Number(draft.coords?.lat);
+    const lon = Number(draft.coords?.lon);
+    draft.coords = {
+      lat: Number.isFinite(lat) ? lat : SUNSPIRE_DEFAULTS.coords.lat,
+      lon: Number.isFinite(lon) ? lon : SUNSPIRE_DEFAULTS.coords.lon,
+    };
     draft.modules = {
       clock: draft.modules?.clock !== false,
       prayer: draft.modules?.prayer !== false,
@@ -524,7 +544,7 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.editDraft = next;
   }
 
-  private savePatch(patch: Partial<ShopConfig>, okMessage = 'Saved'): void {
+  private savePatch(patch: Partial<ShopConfig>, okMessage = 'Saved', andReturn = false): void {
     this.busy.set(true);
     this.shops.patchShop(this.shopId, patch).subscribe({
       next: (shop) => {
@@ -535,6 +555,9 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.unlocked.set(true);
         this.busy.set(false);
         this.message.set(okMessage);
+        if (andReturn) {
+          void this.router.navigate(['/', this.shopId]);
+        }
       },
       error: (err) => {
         this.busy.set(false);

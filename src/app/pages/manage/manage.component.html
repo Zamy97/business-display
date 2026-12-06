@@ -323,9 +323,14 @@
         </label>
       </section>
 
-      <button type="button" class="btn primary wide" (click)="saveShopInfo()" [disabled]="busy()">
-        Save shop info
-      </button>
+      <div class="save-row">
+        <button type="button" class="btn ghost wide" (click)="saveShopInfo(false)" [disabled]="busy()">
+          Save
+        </button>
+        <button type="button" class="btn primary wide" (click)="saveShopInfo(true)" [disabled]="busy()">
+          Save &amp; return
+        </button>
+      </div>
     }
 
     @if (tab === 'screen') {
@@ -363,6 +368,48 @@
           Compact fits more on a close screen. TV / Large TV is better from across the room. Wide screens cap size at
           Comfortable so side panels stay readable.
         </p>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Prayer times</h2>
+            <p class="hint">Method and location used for the salah table on the TV.</p>
+          </div>
+        </div>
+        <div class="coords">
+          <label class="field">
+            <span class="label">Method</span>
+            <select class="control" name="prayerMethod" [(ngModel)]="draft.prayerMethod">
+              <option value="ISNA">ISNA</option>
+              <option value="MWL">MWL</option>
+              <option value="Egypt">Egypt</option>
+              <option value="Makkah">Makkah</option>
+              <option value="Karachi">Karachi</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Asr</span>
+            <select class="control" name="asr" [(ngModel)]="draft.asr">
+              <option value="Hanafi">Hanafi</option>
+              <option value="Standard">Standard</option>
+            </select>
+          </label>
+        </div>
+        <div class="coords">
+          <label class="field">
+            <span class="label">Latitude</span>
+            <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lat" name="lat" />
+          </label>
+          <label class="field">
+            <span class="label">Longitude</span>
+            <input class="control" type="number" step="any" [(ngModel)]="draft.coords.lon" name="lon" />
+          </label>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" [(ngModel)]="draft.prayerShowSunrise" name="sunrise" />
+          Show Sunrise
+        </label>
       </section>
 
       <section class="card">
@@ -426,22 +473,24 @@
             <span class="label">OpenWeather API key</span>
             <input class="control" type="text" [(ngModel)]="draft.openWeatherApiKey" name="owm" autocomplete="off" />
           </label>
-          <div class="coords">
-            <label class="field">
-              <span class="label">Latitude</span>
-              <input class="control" type="number" [(ngModel)]="draft.coords.lat" name="lat" />
-            </label>
-            <label class="field">
-              <span class="label">Longitude</span>
-              <input class="control" type="number" [(ngModel)]="draft.coords.lon" name="lon" />
-            </label>
-          </div>
+          <label class="field">
+            <span class="label">Units</span>
+            <select class="control" name="weatherUnits" [(ngModel)]="draft.weatherUnits">
+              <option value="imperial">°F / mph</option>
+              <option value="metric">°C / m/s</option>
+            </select>
+          </label>
         </section>
       }
 
-      <button type="button" class="btn primary wide" (click)="saveScreen()" [disabled]="busy()">
-        Save screen settings
-      </button>
+      <div class="save-row">
+        <button type="button" class="btn ghost wide" (click)="saveScreen(false)" [disabled]="busy()">
+          Save
+        </button>
+        <button type="button" class="btn primary wide" (click)="saveScreen(true)" [disabled]="busy()">
+          Save &amp; return
+        </button>
+      </div>
     }
   }
 

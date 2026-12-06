@@ -661,6 +661,18 @@ select.control {
   border-color: rgba(255, 247, 232, 0.25);
 }
 
+.save-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.save-row .btn.wide {
+  width: 100%;
+}
+
 @media (max-width: 560px) {
   .deal {
     grid-template-columns: 84px 1fr;

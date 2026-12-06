@@ -328,10 +328,28 @@ module.exports = async function handler(req, res) {
           address: patch.address ?? shop.address,
           phone: patch.phone ?? shop.phone,
           timezone: patch.timezone ?? shop.timezone,
-          timeFormat: patch.timeFormat ?? shop.timeFormat,
-          coords: { ...shop.coords, ...(patch.coords || {}) },
+          timeFormat: Number(patch.timeFormat ?? shop.timeFormat) === 24 ? 24 : 12,
+          coords: {
+            lat: Number(
+              patch.coords?.lat !== undefined && patch.coords?.lat !== null && patch.coords?.lat !== ''
+                ? patch.coords.lat
+                : shop.coords?.lat
+            ),
+            lon: Number(
+              patch.coords?.lon !== undefined && patch.coords?.lon !== null && patch.coords?.lon !== ''
+                ? patch.coords.lon
+                : shop.coords?.lon
+            ),
+          },
           prayerMethod: patch.prayerMethod ?? shop.prayerMethod,
-          asr: patch.asr ?? shop.asr,
+          asr:
+            patch.asr !== undefined
+              ? patch.asr === 'Standard'
+                ? 'Standard'
+                : 'Hanafi'
+              : shop.asr === 'Standard'
+                ? 'Standard'
+                : 'Hanafi',
           prayerShowSunrise:
             patch.prayerShowSunrise !== undefined ? !!patch.prayerShowSunrise : shop.prayerShowSunrise,
           openWeatherApiKey: patch.openWeatherApiKey ?? shop.openWeatherApiKey,

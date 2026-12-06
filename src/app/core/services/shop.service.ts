@@ -33,9 +33,11 @@ export class ShopService {
   }
 
   patchShop(shopId: string, patch: Partial<ShopConfig>): Observable<ShopConfig> {
-    return this.http
-      .patch<ShopResponse>(`/api/shops/${shopId}`, patch)
-      .pipe(map((res) => res.shop));
+    const id = shopId.toLowerCase();
+    return this.http.patch<ShopResponse>(`/api/shops/${id}`, patch).pipe(
+      tap((res) => this.cache.set(id, res.shop)),
+      map((res) => res.shop)
+    );
   }
 
   uploadMedia(
