@@ -49,8 +49,8 @@
 
     <div class="workspace" [attr.data-tab]="tab">
       @if (tab === 'deals') {
-        <section class="deals-shell">
-          <div class="deals-toolbar">
+        <section class="deals-simple">
+          <div class="deals-top">
             <button
               type="button"
               class="story-cta"
@@ -58,142 +58,132 @@
               [disabled]="busy()"
             >
               <strong>Post a deal</strong>
-              <span>Photo or library → live on the TV</span>
+              <span>Choose a photo to put on the TV</span>
             </button>
-
-            <div class="deals-summary">
-              <div class="stat on">
-                <strong>{{ activeDeals().length }}</strong>
-                <span>On TV</span>
-              </div>
-              <div class="stat off">
-                <strong>{{ inactiveDeals().length }}</strong>
-                <span>Off TV</span>
-              </div>
-              <div class="summary-actions">
-                @if (shop().media.length > 1) {
-                  <button type="button" class="btn ghost sm" (click)="activateAll()" [disabled]="busy()">
-                    Rotate all
-                  </button>
-                  <button type="button" class="btn ghost sm" (click)="deactivateAll()" [disabled]="busy()">
-                    Take all off
-                  </button>
-                }
-              </div>
-            </div>
-
-            <aside class="live-preview card">
-              <div class="section-head tight">
-                <div>
-                  <h2>Live preview</h2>
-                  <p class="hint">What customers see right now.</p>
-                </div>
-              </div>
-              @if (liveDeal(); as live) {
-                <div class="live-frame">
-                  <img [src]="live.url" [alt]="live.caption || 'Live deal'" />
-                  <div class="live-meta">
-                    <span class="badge">Live</span>
-                    <p class="deal-caption">{{ live.caption || 'No caption' }}</p>
-                  </div>
-                </div>
-              } @else {
-                <div class="empty soft">Nothing live. Tap a deal card → Show on TV.</div>
-              }
-            </aside>
+            @if (shop().media.length > 1) {
+              <button type="button" class="btn ghost sm" (click)="activateAll()" [disabled]="busy()">
+                Show all (rotate)
+              </button>
+            }
           </div>
 
-          <div class="deal-board">
-            <section class="deal-column on">
-              <header class="column-head">
-                <div>
-                  <h2>On the TV</h2>
-                  <p class="hint">{{ activeDeals().length }} active · green border</p>
-                </div>
-              </header>
-              <div class="column-body">
-                @if (!activeDeals().length) {
-                  <div class="empty">No active deals.</div>
-                }
-                @for (item of activeDeals(); track item.id) {
-                  <article class="deal-card active" [class.editing]="expandedDealId === item.id">
-                    <div class="deal-media">
-                      <img [src]="item.url" [alt]="item.caption || 'Deal'" />
-                      <div class="status-row">
+          @if (!shop().media.length) {
+            <div class="empty">No deals yet. Tap Post a deal.</div>
+          } @else {
+            <div class="deal-list">
+              @for (item of shop().media; track item.id) {
+                <article class="deal-row" [class.active]="item.active">
+                  <img [src]="item.url" [alt]="item.caption || 'Deal'" />
+                  <div class="deal-main">
+                    <div class="deal-meta">
+                      @if (item.active) {
                         <span class="badge">On TV</span>
-                        @if (scheduleStatus(item); as status) {
-                          <span class="badge muted">{{ status }}</span>
-                        }
-                      </div>
-                    </div>
-                    <div class="deal-card-body">
+                      } @else {
+                        <span class="badge muted">Off</span>
+                      }
+                      @if (scheduleStatus(item); as status) {
+                        <span class="badge muted">{{ status }}</span>
+                      }
                       <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
-                      <div class="deal-actions">
+                    </div>
+                    <div class="deal-actions">
+                      @if (item.active) {
                         <button type="button" class="btn ghost sm" (click)="deactivate(item)" [disabled]="busy()">
                           Take off
                         </button>
-                        <button type="button" class="btn ghost sm" (click)="showOnly(item)" [disabled]="busy()">
-                          Only this
-                        </button>
-                        <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
-                          {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
-                        </button>
-                        <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
-                      </div>
-                      @if (expandedDealId === item.id) {
-                        <ng-container *ngTemplateOutlet="dealEditor; context: { $implicit: item }" />
-                      }
-                    </div>
-                  </article>
-                }
-              </div>
-            </section>
-
-            <section class="deal-column off">
-              <header class="column-head">
-                <div>
-                  <h2>Off the TV</h2>
-                  <p class="hint">{{ inactiveDeals().length }} saved · ready to show</p>
-                </div>
-              </header>
-              <div class="column-body">
-                @if (!inactiveDeals().length) {
-                  <div class="empty">No saved deals waiting.</div>
-                }
-                @for (item of inactiveDeals(); track item.id) {
-                  <article class="deal-card" [class.editing]="expandedDealId === item.id">
-                    <div class="deal-media">
-                      <img [src]="item.url" [alt]="item.caption || 'Deal'" />
-                      <div class="status-row">
-                        <span class="badge muted">Off</span>
-                        @if (scheduleStatus(item); as status) {
-                          <span class="badge muted">{{ status }}</span>
-                        }
-                      </div>
-                    </div>
-                    <div class="deal-card-body">
-                      <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
-                      <div class="deal-actions">
-                        <button type="button" class="btn primary sm" (click)="activate(item)" [disabled]="busy()">
+                      } @else {
+                        <button type="button" class="btn primary sm" (click)="showOnly(item)" [disabled]="busy()">
                           Show on TV
                         </button>
-                        <button type="button" class="btn ghost sm" (click)="showOnly(item)" [disabled]="busy()">
-                          Only this
-                        </button>
-                        <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
-                          {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
-                        </button>
-                        <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
-                      </div>
-                      @if (expandedDealId === item.id) {
-                        <ng-container *ngTemplateOutlet="dealEditor; context: { $implicit: item }" />
                       }
+                      <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
+                        {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
+                      </button>
+                      <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
                     </div>
-                  </article>
-                }
-              </div>
-            </section>
-          </div>
+                    @if (expandedDealId === item.id) {
+                      <div class="deal-edit">
+                        <button
+                          type="button"
+                          class="btn ghost wide-sm"
+                          (click)="openComposerPicker(picker, item.id)"
+                        >
+                          Change photo
+                        </button>
+                        <label class="field">
+                          <span class="label">Caption</span>
+                          <input
+                            class="control"
+                            type="text"
+                            [name]="'caption-' + item.id"
+                            [(ngModel)]="editDraft[item.id].caption"
+                            maxlength="120"
+                            placeholder="Optional"
+                          />
+                        </label>
+                        <div class="chip-row" role="group" aria-label="Schedule">
+                          <button
+                            type="button"
+                            class="chip"
+                            [class.active]="editDraft[item.id].preset === 'now'"
+                            (click)="setEditPreset(item, 'now')"
+                          >
+                            Now
+                          </button>
+                          <button
+                            type="button"
+                            class="chip"
+                            [class.active]="editDraft[item.id].preset === 'today'"
+                            (click)="setEditPreset(item, 'today')"
+                          >
+                            Today
+                          </button>
+                          <button
+                            type="button"
+                            class="chip"
+                            [class.active]="editDraft[item.id].preset === 'custom'"
+                            (click)="setEditPreset(item, 'custom')"
+                          >
+                            Custom
+                          </button>
+                        </div>
+                        @if (editDraft[item.id].preset === 'custom') {
+                          <div class="timing-grid">
+                            <label class="field">
+                              <span class="label">From</span>
+                              <input
+                                class="control"
+                                type="datetime-local"
+                                [name]="'start-' + item.id"
+                                [(ngModel)]="editDraft[item.id].startsAt"
+                              />
+                            </label>
+                            <label class="field">
+                              <span class="label">Until</span>
+                              <input
+                                class="control"
+                                type="datetime-local"
+                                [name]="'end-' + item.id"
+                                [(ngModel)]="editDraft[item.id].endsAt"
+                              />
+                            </label>
+                          </div>
+                        }
+                        <button
+                          type="button"
+                          class="btn primary sm"
+                          (click)="saveDeal(item)"
+                          [disabled]="busy()"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          }
         </section>
       }
 
@@ -464,85 +454,6 @@
     </div>
   }
 
-  <ng-template #dealEditor let-item>
-    <div class="deal-edit">
-      <button type="button" class="btn ghost wide-sm" (click)="openComposerPicker(picker, item.id)">
-        Change photo
-      </button>
-      <label class="field">
-        <span class="label">Caption</span>
-        <input
-          class="control"
-          type="text"
-          [name]="'caption-' + item.id"
-          [(ngModel)]="editDraft[item.id].caption"
-          maxlength="120"
-          placeholder="Optional caption"
-        />
-      </label>
-      <div class="chip-row" role="group" aria-label="Schedule">
-        <button
-          type="button"
-          class="chip"
-          [class.active]="editDraft[item.id].preset === 'now'"
-          (click)="setEditPreset(item, 'now')"
-        >
-          Now
-        </button>
-        <button
-          type="button"
-          class="chip"
-          [class.active]="editDraft[item.id].preset === 'today'"
-          (click)="setEditPreset(item, 'today')"
-        >
-          Today only
-        </button>
-        <button
-          type="button"
-          class="chip"
-          [class.active]="editDraft[item.id].preset === 'weekend'"
-          (click)="setEditPreset(item, 'weekend')"
-        >
-          This weekend
-        </button>
-        <button
-          type="button"
-          class="chip"
-          [class.active]="editDraft[item.id].preset === 'custom'"
-          (click)="setEditPreset(item, 'custom')"
-        >
-          Custom
-        </button>
-      </div>
-      @if (editDraft[item.id].preset === 'custom') {
-        <div class="timing-grid">
-          <label class="field">
-            <span class="label">From</span>
-            <input
-              class="control"
-              type="datetime-local"
-              [name]="'start-' + item.id"
-              [(ngModel)]="editDraft[item.id].startsAt"
-            />
-          </label>
-          <label class="field">
-            <span class="label">Until</span>
-            <input
-              class="control"
-              type="datetime-local"
-              [name]="'end-' + item.id"
-              [(ngModel)]="editDraft[item.id].endsAt"
-            />
-          </label>
-        </div>
-      }
-      <div class="inline-actions">
-        <button type="button" class="btn primary sm" (click)="saveDeal(item)" [disabled]="busy()">Save changes</button>
-        <button type="button" class="linkish" (click)="clearSchedule(item)" [disabled]="busy()">Clear schedule</button>
-      </div>
-    </div>
-  </ng-template>
-
   @if (composerOpen) {
     <div class="composer" role="dialog" aria-modal="true" aria-label="Post deal">
       <div class="composer-top">
@@ -569,7 +480,7 @@
             placeholder="Add a caption (optional)"
           />
         </label>
-        <p class="label">When should it show?</p>
+        <p class="label">When?</p>
         <div class="chip-row" role="group" aria-label="When to show">
           <button
             type="button"
@@ -585,15 +496,7 @@
             [class.active]="composerPreset === 'today'"
             (click)="setComposerPreset('today')"
           >
-            Today only
-          </button>
-          <button
-            type="button"
-            class="chip"
-            [class.active]="composerPreset === 'weekend'"
-            (click)="setComposerPreset('weekend')"
-          >
-            This weekend
+            Today
           </button>
           <button
             type="button"

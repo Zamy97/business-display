@@ -1,5 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -62,23 +61,10 @@ function weekendRange(now = new Date()): { start: Date; end: Date } {
   return { start: start < now ? now : start, end: endOfLocalDay(end) };
 }
 
-function isLiveNow(item: DealMedia, nowMs = Date.now()): boolean {
-  if (!item.active || !item.url) return false;
-  if (item.startsAt) {
-    const start = Date.parse(item.startsAt);
-    if (!Number.isNaN(start) && nowMs < start) return false;
-  }
-  if (item.endsAt) {
-    const end = Date.parse(item.endsAt);
-    if (!Number.isNaN(end) && nowMs > end) return false;
-  }
-  return true;
-}
-
 @Component({
   selector: 'app-manage',
   standalone: true,
-  imports: [FormsModule, RouterLink, NgTemplateOutlet],
+  imports: [FormsModule, RouterLink],
   templateUrl: './manage.component.html',
   styleUrl: './manage.component.scss',
 })
@@ -97,7 +83,6 @@ export class ManageComponent implements OnInit, OnDestroy {
   rotateSecondsDraft = 20;
   tab: ManageTab = 'deals';
   expandedDealId = '';
-  showAdvanced = false;
   readonly scaleOptions = DISPLAY_SCALE_OPTIONS;
   readonly orientationOptions = ORIENTATION_OPTIONS;
   draft = structuredClone(SUNSPIRE_DEFAULTS);
@@ -113,15 +98,6 @@ export class ManageComponent implements OnInit, OnDestroy {
   composerStartsAt = '';
   composerEndsAt = '';
   replaceDealId = '';
-
-  readonly liveDeal = computed(() => {
-    const media = this.shop().media || [];
-    return media.find((item) => item.active && isLiveNow(item)) || null;
-  });
-
-  readonly activeDeals = computed(() => (this.shop().media || []).filter((item) => item.active));
-
-  readonly inactiveDeals = computed(() => (this.shop().media || []).filter((item) => !item.active));
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -327,11 +303,6 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.savePatch({ media }, 'All deals will rotate');
   }
 
-  deactivateAll(): void {
-    const media = this.shop().media.map((m) => ({ ...m, active: false }));
-    this.savePatch({ media }, 'All deals taken off');
-  }
-
   remove(item: DealMedia): void {
     if (!confirm('Delete this deal?')) return;
     this.busy.set(true);
@@ -373,24 +344,6 @@ export class ManageComponent implements OnInit, OnDestroy {
       return next;
     });
     this.savePatch({ media }, 'Deal updated');
-  }
-
-  clearSchedule(item: DealMedia): void {
-    const current = this.editDraft[item.id] || {
-      caption: item.caption || '',
-      startsAt: '',
-      endsAt: '',
-      preset: 'now' as SchedulePreset,
-    };
-    this.editDraft[item.id] = { ...current, preset: 'now', startsAt: '', endsAt: '' };
-    const media = this.shop().media.map((m) => {
-      if (m.id !== item.id) return m;
-      const next: DealMedia = { ...m };
-      delete next.startsAt;
-      delete next.endsAt;
-      return next;
-    });
-    this.savePatch({ media }, 'Schedule cleared');
   }
 
   scheduleStatus(item: DealMedia): string {
