@@ -298,11 +298,6 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.savePatch({ media }, 'Showing only this deal');
   }
 
-  activateAll(): void {
-    const media = this.shop().media.map((m) => ({ ...m, active: true }));
-    this.savePatch({ media }, 'All deals will rotate');
-  }
-
   remove(item: DealMedia): void {
     if (!confirm('Delete this deal?')) return;
     this.busy.set(true);

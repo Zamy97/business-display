@@ -59,11 +59,6 @@
               <strong>Post a deal</strong>
               <span>Choose a photo to put on the TV</span>
             </button>
-            @if (shop().media.length > 1) {
-              <button type="button" class="btn ghost sm" (click)="activateAll()" [disabled]="busy()">
-                Show all (rotate)
-              </button>
-            }
           </div>
 
           @if (!shop().media.length) {

@@ -301,9 +301,7 @@ select.control {
 }
 
 .deals-top {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: block;
 }
 
 .story-cta {
@@ -637,15 +635,6 @@ select.control {
 }
 
 @media (min-width: 640px) {
-  .deals-top {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .story-cta {
-    flex: 1;
-  }
-
   .hours-edit {
     grid-template-columns: 1fr 1.2fr auto;
     align-items: end;
