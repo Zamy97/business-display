@@ -7,7 +7,6 @@
     </div>
     <div class="top-actions">
       <a class="btn ghost" [routerLink]="['/', shopId]">View TV</a>
-      <a class="btn ghost" [routerLink]="['/', shopId]" [queryParams]="{ layout: 'vertical' }">Vertical</a>
       @if (unlocked()) {
         <button type="button" class="btn ghost quiet" (click)="logout()">Lock</button>
       }

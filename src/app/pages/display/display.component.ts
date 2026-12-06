@@ -37,26 +37,19 @@ export class DisplayComponent implements OnInit, OnDestroy {
 
   readonly shopId = signal('sunspire');
   readonly shop = signal<ShopConfig>(structuredClone(SUNSPIRE_DEFAULTS));
-  /** Phone preview from manage (?layout=vertical) — not the same as shop orientation. */
-  readonly forcePortrait = signal(false);
   private readonly screenOrientation = signal<ViewOrientation>(this.readScreenOrientation());
   private sub?: Subscription;
 
-  /**
-   * Query force wins for preview; else shop Settings orientation;
-   * auto follows screen shape (same idea as house-display).
-   */
+  /** Same as house-display: Screen layout setting, or screen shape when Auto. */
   readonly viewOrientation = computed<ViewOrientation>(() => {
-    if (this.forcePortrait()) return 'vertical';
     const choice = this.shop().orientation || 'auto';
     if (choice === 'horizontal' || choice === 'vertical') return choice;
     return this.screenOrientation();
   });
 
-  /** Overall zoom from manage Screen → Display size; capped on wide layout like house-display. */
+  /** Overall zoom from Screen → Display size; capped on wide layout like house-display. */
   readonly effectiveScale = computed(() => {
     const wanted = snapDisplayScale(this.shop().displayScale ?? 1.4);
-    if (this.forcePortrait()) return 1;
     if (this.viewOrientation() === 'horizontal') {
       return Math.min(wanted, 1.2);
     }
@@ -70,23 +63,15 @@ export class DisplayComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.sub = this.route.queryParamMap.subscribe((params) => {
-      const layout = (params.get('layout') || '').toLowerCase();
-      this.forcePortrait.set(layout === 'vertical' || layout === 'portrait');
-      this.screenOrientation.set(this.readScreenOrientation());
-    });
-
-    this.sub.add(
-      this.route.paramMap
-        .pipe(
-          switchMap((params) => {
-            const id = (params.get('shopId') || 'sunspire').toLowerCase();
-            this.shopId.set(id);
-            return timer(0, 30000).pipe(switchMap(() => this.shops.getShop(id)));
-          })
-        )
-        .subscribe((shop) => this.shop.set(shop))
-    );
+    this.sub = this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const id = (params.get('shopId') || 'sunspire').toLowerCase();
+          this.shopId.set(id);
+          return timer(0, 30000).pipe(switchMap(() => this.shops.getShop(id)));
+        })
+      )
+      .subscribe((shop) => this.shop.set(shop));
   }
 
   ngOnDestroy(): void {

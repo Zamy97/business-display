@@ -6,11 +6,10 @@ Use this every time you set up a new shop screen so you do not have to dig up co
 
 | Piece | URL |
 | --- | --- |
-| Kiosk (landscape TV) | [business-display-six.vercel.app/sunspire](https://business-display-six.vercel.app/sunspire) |
-| Kiosk (portrait / tall) | […/sunspire?layout=vertical](https://business-display-six.vercel.app/sunspire?layout=vertical) |
+| Kiosk | [business-display-six.vercel.app/sunspire](https://business-display-six.vercel.app/sunspire) |
 | Staff phone manage | […/sunspire/manage](https://business-display-six.vercel.app/sunspire/manage) |
 
-Nothing from this repo is installed on the Pi. The Pi needs Wi‑Fi. Shop config, weather key, hours, and deal images live on the server (Vercel Blob) — change them from a phone at `/sunspire/manage`. The kiosk polls every ~30 seconds.
+Nothing from this repo is installed on the Pi. The Pi needs Wi‑Fi. Shop config, **screen layout / size**, weather key, hours, and deal images live on the server (Vercel Blob) — change them from a phone at `/sunspire/manage` (same idea as house-display Settings). The kiosk polls every ~30 seconds. One kiosk URL for every screen; tall vs wide is a Screen setting, not a different link.
 
 Default staff PIN: **2468** (override with `SUNSPIRE_PIN` in Vercel).
 
@@ -105,30 +104,14 @@ echo $HOME
 
 `whoami` prints the user. `echo $HOME` prints the home folder. The later commands use that same path.
 
-### B2. Choose the kiosk URL
-
-**Landscape / wide TV** (default — layout follows screen shape):
-
-```text
-https://business-display-six.vercel.app/sunspire
-```
-
-**Portrait / tall screen** (force vertical like house-display’s tall layout):
-
-```text
-https://business-display-six.vercel.app/sunspire?layout=vertical
-```
-
-Use one URL in the script below. You can change it later and reboot.
-
-### B3. Start script
+### B2. Start script
 
 ```bash
 mkdir -p "$(echo $HOME)/bin"
 nano "$(echo $HOME)/bin/business-display-kiosk.sh"
 ```
 
-Paste (set `URL` to the landscape or vertical link from B2):
+Paste:
 
 ```bash
 #!/usr/bin/env bash
@@ -169,17 +152,11 @@ while true; do
 done
 ```
 
-For a tall monitor, change the `URL=` line to:
-
-```bash
-URL="https://business-display-six.vercel.app/sunspire?layout=vertical"
-```
-
 ```bash
 chmod +x "$(echo $HOME)/bin/business-display-kiosk.sh"
 ```
 
-### B4. Autostart on desktop login
+### B3. Autostart on desktop login
 
 ```bash
 mkdir -p "$(echo $HOME)/.config/autostart"
@@ -196,7 +173,7 @@ EOF
 
 `echo $HOME` is filled in when you run this, so the saved file contains the real path, such as `/home/pi/bin/business-display-kiosk.sh`.
 
-### B5. labwc autostart (Bookworm / Trixie)
+### B4. labwc autostart (Bookworm / Trixie)
 
 Some Pi OS versions start programs from labwc instead of (or in addition to) the desktop file. Add the same script there:
 
@@ -219,7 +196,7 @@ sudo reboot
 
 The browser should open full screen on the TV.
 
-### B6. Leave the kiosk (desktop access)
+### B5. Leave the kiosk (desktop access)
 
 To use the desktop temporarily, stop the script, then close Chromium:
 
@@ -242,10 +219,10 @@ Config is **not** saved on the Pi. Staff use the manage page.
 
 1. On a phone, open [business-display-six.vercel.app/sunspire/manage](https://business-display-six.vercel.app/sunspire/manage).
 2. Enter the PIN (**2468** unless you set `SUNSPIRE_PIN` on Vercel).
-3. **Shop setup** — name, hours, address, Instagram, Google review link.
-4. **Screen** — Display size (Compact → Extra large), Screen layout (Auto / Vertical / Horizontal), module toggles, OpenWeather key + lat/lon.
+3. **Shop** — name, hours, address, Instagram, Google review link.
+4. **Screen** — Display size (Compact → Extra large), Screen layout (**Auto** / **Vertical** / **Horizontal**), module toggles, OpenWeather key + lat/lon. For a tall monitor pick **Vertical** (same idea as house-display Orientation).
 5. **Deals** — upload a JPG/PNG/WebP, set caption, activate. Optional Instagram-story composer for phone posts.
-6. The kiosk picks up new deals and screen/shop edits within about **30 seconds**. No Pi reboot needed for content or size changes.
+6. The kiosk picks up new deals and screen/shop edits within about **30 seconds**. No Pi reboot needed for content, size, or layout changes.
 
 After a **code deploy** to Vercel, restart Chromium on the Pi (or reboot) so it loads the new app bundle.
 
@@ -262,12 +239,12 @@ Date installed: ________________
 Pi username: ___________________
 Hostname: ______________________
 
-Kiosk URL:
-  [ ] https://business-display-six.vercel.app/sunspire
-  [ ] https://business-display-six.vercel.app/sunspire?layout=vertical
-
+Kiosk URL: https://business-display-six.vercel.app/sunspire
 Manage URL: https://business-display-six.vercel.app/sunspire/manage
 PIN set in Vercel: [ ] yes   (default 2468)
+
+Screen layout: Auto / Vertical / Horizontal  _______
+Display size: Compact / Comfortable / TV / Large / XL  _______
 
 OpenWeather key saved in manage: [ ] yes
 Hours / address / Instagram OK: [ ] yes
@@ -309,7 +286,7 @@ pkill -f business-display-kiosk/chromium
 | Ctrl+W / Alt+F4 reopens the browser | Expected — the kiosk loop restarts Chromium. |
 | Screen goes dark | `raspi-config` → Screen Blanking → No |
 | Blank page | The Pi needs Wi‑Fi. Open the Vercel URL in a normal browser first. |
-| Wrong layout on a tall screen | Use `?layout=vertical` in the kiosk `URL`, then reboot (or restart the script). |
+| Wrong layout on a tall screen | Manage → Screen → Screen layout → **Vertical** → Save. Wait ~30s (or refresh). |
 | Deal / hours not updating | Wait ~30s; confirm manage save succeeded; check phone and TV are both on `/sunspire` for the same shop. |
 | Weather missing | In manage → Shop setup, paste OpenWeather key and correct lat/lon, Save. |
 | Manage PIN rejected | Check Vercel env `SUNSPIRE_PIN`; default is `2468`. |

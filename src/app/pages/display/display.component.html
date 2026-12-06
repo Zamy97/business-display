@@ -2,7 +2,6 @@
   <div
     class="mirror"
     [attr.data-orientation]="viewOrientation()"
-    [class.mirror--preview]="forcePortrait()"
     [style.--display-scale]="effectiveScale()"
   >
     <app-weather-effects [effect]="weatherEffect()" />

@@ -4,14 +4,13 @@ Angular kiosk dashboard for shop TVs — clock, prayer times, weather, world clo
 
 First tenant: **Sunspire Coffee and Bake Shop** (Center Line, MI).
 
-Same visual layout language as [house-display](https://github.com/Zamy97/house-display): landscape is a three-column mirror; portrait uses a top modules band + full-width deal hero below.
+Same visual layout language as [house-display](https://github.com/Zamy97/house-display): landscape is a three-column mirror; portrait uses a top modules band + full-width deal hero below. Layout and size come from **Manage → Screen**, not from special URLs.
 
 ## Live URLs
 
 | Page | URL |
 |------|-----|
-| Kiosk (landscape) | https://business-display-six.vercel.app/sunspire |
-| Kiosk (portrait) | https://business-display-six.vercel.app/sunspire?layout=vertical |
+| Kiosk | https://business-display-six.vercel.app/sunspire |
 | Phone manage | https://business-display-six.vercel.app/sunspire/manage |
 
 Default staff PIN (override with `SUNSPIRE_PIN` on Vercel): **2468**
@@ -19,7 +18,7 @@ Default staff PIN (override with `SUNSPIRE_PIN` on Vercel): **2468**
 ## Features
 
 - Fullscreen mirror-style display (horizontal or vertical)
-- **Display size** — Compact → Extra large (same steps as house-display); **Screen layout** auto / vertical / horizontal
+- **Display size** — Compact → Extra large (same steps as house-display); **Screen layout** Auto / Vertical / Horizontal
 - **Deal hero** — active promo image from Vercel Blob; kiosk polls ~every 30s
 - Clock, prayer times, weather + FX, world clocks, hours / Instagram / Google review QR
 - **Manage** (`/sunspire/manage`) — PIN login, upload/activate deals, edit captions, shop setup, Screen size/layout, Instagram-story composer
@@ -31,6 +30,8 @@ Default staff PIN (override with `SUNSPIRE_PIN` on Vercel): **2468**
 2. Enter the PIN
 3. Upload a JPG/PNG/WebP deal image (or use the story composer)
 4. The kiosk at `/sunspire` picks it up within about 30 seconds
+
+For a tall TV: Manage → **Screen** → Screen layout → **Vertical** → Save. Same URL on the Pi.
 
 ## Develop
 
@@ -85,7 +86,7 @@ After deploy:
 
 Full steps: **[PI-SETUP.md](./PI-SETUP.md)**.
 
-On the Pi, Chromium opens the hosted Sunspire URL full screen at desktop login. Nothing from this repo is installed on the Pi. Wi‑Fi stays on. Shop settings and deals are edited from a phone — the Pi only shows the page.
+On the Pi, Chromium opens the hosted Sunspire URL full screen at desktop login. Nothing from this repo is installed on the Pi. Wi‑Fi stays on. Shop settings, layout, size, and deals are edited from a phone — the Pi only shows the page.
 
 ## Related
 
