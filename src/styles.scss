@@ -1,4 +1,4 @@
-/* Same base tokens as house-display — overall size comes from --display-scale zoom */
+/* Same base tokens as house-display — overall size comes from --display-scale */
 :root {
   --accent: #76d7c4;
   --accent-2: #4dd0e1;
@@ -23,8 +23,7 @@
 html,
 body {
   margin: 0;
-  width: 100%;
-  height: 100%;
+  min-height: 100%;
   background: #000;
   color: var(--text);
   font-family: "Roboto Condensed", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -33,9 +32,10 @@ body {
     0 0 10px rgba(0, 0, 0, 0.5);
 }
 
-html,
+/* Manage must scroll on phones (portrait + landscape). Kiosk locks overflow on its own :host. */
 body {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .panel {

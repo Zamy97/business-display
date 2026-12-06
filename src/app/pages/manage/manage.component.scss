@@ -15,12 +15,17 @@
     radial-gradient(circle at top left, rgba(244, 208, 63, 0.15), transparent 42%),
     linear-gradient(180deg, #17110c, #0b0907 52%);
   color: var(--ink);
+  text-shadow: none;
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 .page {
+  width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 20px 16px 96px;
+  padding: 20px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
 }
 
 .top {
@@ -29,12 +34,14 @@
   gap: 14px;
   align-items: flex-start;
   margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
 .top-actions {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .eyebrow {
@@ -143,8 +150,6 @@ h2 {
 }
 
 .control {
-  appearance: none;
-  -webkit-appearance: none;
   display: block;
   width: 100%;
   max-width: 100%;
@@ -164,6 +169,19 @@ h2 {
     box-shadow 0.15s ease,
     background 0.15s ease;
   color-scheme: dark;
+}
+
+input.control,
+textarea.control {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+select.control {
+  appearance: auto;
+  -webkit-appearance: menulist;
+  cursor: pointer;
+  padding-right: 36px;
 }
 
 .control::placeholder {
@@ -663,5 +681,52 @@ h2 {
 
   .btn.icon {
     width: 100%;
+  }
+}
+
+/* Phone landscape + short viewports — keep manage scrollable and usable */
+@media (orientation: landscape) and (max-height: 520px) {
+  .page {
+    padding-top: 12px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .composer {
+    flex-direction: row;
+  }
+
+  .composer-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    background: rgba(11, 9, 7, 0.92);
+  }
+
+  .composer-stage {
+    flex: 1 1 55%;
+    padding-top: 56px;
+  }
+
+  .composer-sheet {
+    flex: 1 1 45%;
+    max-height: none;
+    height: 100%;
+    padding-top: 56px;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 247, 232, 0.1);
+  }
+}
+
+@media (min-width: 900px) {
+  .page {
+    max-width: 880px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .toggles {
+    grid-template-columns: 1fr 1fr 1fr;
   }
 }

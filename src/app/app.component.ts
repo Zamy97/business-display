@@ -6,6 +6,6 @@ import { RouterOutlet } from '@angular/router';
   standalone: true,
   imports: [RouterOutlet],
   template: `<router-outlet />`,
-  styles: `:host { display: block; height: 100%; min-height: 100dvh; overflow: hidden; }`,
+  styles: `:host { display: block; min-height: 100%; }`,
 })
 export class AppComponent {}
