@@ -19,6 +19,7 @@ function isLiveNow(item: DealMedia, nowMs: number): boolean {
   template: `
     <section class="promo">
       @if (current; as deal) {
+        <img class="deal-fill" [src]="deal.url" alt="" aria-hidden="true" />
         <img class="deal-image" [src]="deal.url" [alt]="deal.caption || 'Current deal'" />
         @if (deal.caption) {
           <div class="caption">{{ deal.caption }}</div>
