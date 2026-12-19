@@ -15,6 +15,7 @@ import { ShopService } from '../../core/services/shop.service';
 
 type ManageTab = 'deals' | 'settings';
 type SchedulePreset = 'now' | 'today' | 'weekend' | 'custom';
+type DealDisplayState = 'live' | 'upcoming' | 'ended' | 'off';
 
 function toLocalInput(iso?: string): string {
   if (!iso) return '';
@@ -73,6 +74,8 @@ export class ManageComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly shops = inject(ShopService);
   private sub?: Subscription;
+  private statusTimer?: number;
+  nowMs = signal(Date.now());
 
   shopId = 'sunspire';
   shop = signal<ShopConfig>(structuredClone(SUNSPIRE_DEFAULTS));
@@ -108,10 +111,12 @@ export class ManageComponent implements OnInit, OnDestroy {
       this.shopId = (params.get('shopId') || 'sunspire').toLowerCase();
       this.reload();
     });
+    this.statusTimer = window.setInterval(() => this.nowMs.set(Date.now()), 10000);
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    if (this.statusTimer) window.clearInterval(this.statusTimer);
     this.revokePreview();
   }
 
@@ -317,7 +322,34 @@ export class ManageComponent implements OnInit, OnDestroy {
   }
 
   liveDealCount(): number {
-    return this.mediaDraft.filter((m) => m.active).length;
+    return this.mediaDraft.filter((m) => this.dealState(m) === 'live').length;
+  }
+
+  dealState(item: DealMedia): DealDisplayState {
+    if (!item.active) return 'off';
+    const now = this.nowMs();
+    if (item.endsAt) {
+      const end = Date.parse(item.endsAt);
+      if (!Number.isNaN(end) && now > end) return 'ended';
+    }
+    if (item.startsAt) {
+      const start = Date.parse(item.startsAt);
+      if (!Number.isNaN(start) && now < start) return 'upcoming';
+    }
+    return 'live';
+  }
+
+  dealStatusLabel(item: DealMedia): string {
+    switch (this.dealState(item)) {
+      case 'live':
+        return 'On TV';
+      case 'upcoming':
+        return 'Scheduled';
+      case 'ended':
+        return 'Ended · Not on TV';
+      default:
+        return 'Off';
+    }
   }
 
   activate(item: DealMedia): void {
@@ -333,12 +365,6 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.mediaDraft = this.mediaDraft.map((m) =>
       m.id === item.id ? { ...m, active: false } : m
     );
-    this.dealsDirty = true;
-    this.message.set('Tap Save to update the TV');
-  }
-
-  showOnly(item: DealMedia): void {
-    this.mediaDraft = this.mediaDraft.map((m) => ({ ...m, active: m.id === item.id }));
     this.dealsDirty = true;
     this.message.set('Tap Save to update the TV');
   }

@@ -97,7 +97,12 @@
             </div>
             <div class="deal-list">
               @for (item of mediaDraft; track item.id) {
-                <article class="deal-row" [class.active]="item.active">
+                <article
+                  class="deal-row"
+                  [class.active]="dealState(item) === 'live'"
+                  [class.ended]="dealState(item) === 'ended'"
+                  [class.upcoming]="dealState(item) === 'upcoming'"
+                >
                   <img
                     [src]="thumbUrl(item)"
                     [alt]="item.caption || 'Deal'"
@@ -105,29 +110,21 @@
                   />
                   <div class="deal-main">
                     <div class="deal-meta">
-                      @if (item.active) {
-                        <span class="badge">On TV</span>
-                      } @else {
-                        <span class="badge muted">Off</span>
-                      }
-                      @if (scheduleStatus(item); as status) {
-                        <span class="badge muted">{{ status }}</span>
-                      }
+                      <span
+                        class="badge"
+                        [class.live]="dealState(item) === 'live'"
+                        [class.upcoming]="dealState(item) === 'upcoming'"
+                        [class.ended]="dealState(item) === 'ended'"
+                        [class.muted]="dealState(item) === 'off'"
+                      >
+                        {{ dealStatusLabel(item) }}
+                      </span>
                       <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
                     </div>
                     <div class="deal-actions">
                       @if (item.active) {
                         <button type="button" class="btn ghost sm" (click)="deactivate(item)" [disabled]="busy()">
                           Take off
-                        </button>
-                        <button
-                          type="button"
-                          class="btn ghost sm"
-                          (click)="showOnly(item)"
-                          [disabled]="busy() || liveDealCount() < 2"
-                          title="Turn off every other deal"
-                        >
-                          Only this
                         </button>
                       } @else {
                         <button type="button" class="btn primary sm" (click)="activate(item)" [disabled]="busy()">

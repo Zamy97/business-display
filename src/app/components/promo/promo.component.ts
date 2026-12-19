@@ -98,6 +98,6 @@ export class PromoComponent implements OnChanges, OnDestroy {
           }, Math.max(5, this.rotateSeconds) * 1000);
         }
       }
-    }, 15000);
+    }, 5000);
   }
 }
