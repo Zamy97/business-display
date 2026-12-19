@@ -253,7 +253,7 @@ async function readConfigBlob(shopId) {
   if (!blobConfigured()) return null;
   const path = configPath(shopId);
   try {
-    const result = await get(path, { access: BLOB_ACCESS });
+    const result = await get(path, { access: BLOB_ACCESS, useCache: false });
     if (!result || result.statusCode !== 200 || !result.stream) return null;
     const chunks = [];
     for await (const chunk of Readable.fromWeb(result.stream)) {
@@ -276,6 +276,7 @@ async function writeConfigBlob(shopId, config) {
     contentType: 'application/json',
     addRandomSuffix: false,
     allowOverwrite: true,
+    cacheControlMaxAge: 60,
   };
   try {
     return await put(path, body, options);
@@ -311,7 +312,7 @@ async function getShop(shopId) {
 }
 
 async function streamPrivateBlob(res, pathname) {
-  const result = await get(pathname, { access: BLOB_ACCESS });
+  const result = await get(pathname, { access: BLOB_ACCESS, useCache: false });
   if (!result || result.statusCode !== 200 || !result.stream) {
     return sendJson(res, 404, { error: 'File not found' });
   }
@@ -609,7 +610,7 @@ module.exports = async function handler(req, res) {
         }
         const pathname = mediaPath(shopId, decodedId);
         if (req.method === 'HEAD') {
-          const result = await get(pathname, { access: BLOB_ACCESS });
+          const result = await get(pathname, { access: BLOB_ACCESS, useCache: false });
           if (!result || result.statusCode !== 200) {
             return sendJson(res, 404, { error: 'File not found' });
           }

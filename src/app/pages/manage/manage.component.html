@@ -144,10 +144,10 @@
                           Add to TV
                         </button>
                       }
-                      <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)">
+                      <button type="button" class="btn ghost sm" (click)="toggleDealEdit(item.id)" [disabled]="busy()">
                         {{ expandedDealId === item.id ? 'Close' : 'Edit' }}
                       </button>
-                      <button type="button" class="btn danger sm" (click)="remove(item)">Delete</button>
+                      <button type="button" class="btn danger sm" (click)="remove(item)" [disabled]="busy()">Delete</button>
                     </div>
                     @if (expandedDealId === item.id) {
                       <div class="deal-edit">
