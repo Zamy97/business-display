@@ -519,6 +519,6 @@
   }
 
   @if (message()) {
-    <p class="toast" [class.busy]="busy()">{{ message() }}</p>
+    <p class="toast" [class.busy]="busy()" (click)="dismissMessage()">{{ message() }}</p>
   }
 </div>

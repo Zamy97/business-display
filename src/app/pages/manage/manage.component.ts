@@ -75,6 +75,7 @@ export class ManageComponent implements OnInit, OnDestroy {
   private readonly shops = inject(ShopService);
   private sub?: Subscription;
   private statusTimer?: number;
+  private toastTimer?: number;
   nowMs = signal(Date.now());
 
   shopId = 'sunspire';
@@ -118,6 +119,7 @@ export class ManageComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
     if (this.statusTimer) window.clearInterval(this.statusTimer);
+    if (this.toastTimer) window.clearTimeout(this.toastTimer);
     this.revokePreview();
     for (const url of Object.values(this.localThumbUrls)) {
       URL.revokeObjectURL(url);
@@ -127,6 +129,24 @@ export class ManageComponent implements OnInit, OnDestroy {
 
   setTab(next: ManageTab): void {
     this.tab = next;
+  }
+
+  dismissMessage(): void {
+    if (this.toastTimer) window.clearTimeout(this.toastTimer);
+    this.toastTimer = undefined;
+    this.message.set('');
+  }
+
+  private flashMessage(text: string, autoHideMs = 5000): void {
+    if (this.toastTimer) window.clearTimeout(this.toastTimer);
+    this.toastTimer = undefined;
+    this.message.set(text);
+    if (text && autoHideMs > 0) {
+      this.toastTimer = window.setTimeout(() => {
+        this.message.set('');
+        this.toastTimer = undefined;
+      }, autoHideMs);
+    }
   }
 
   thumbUrl(item: DealMedia): string {
@@ -154,12 +174,12 @@ export class ManageComponent implements OnInit, OnDestroy {
   setRotateDeals(on: boolean): void {
     this.rotateSecondsDraft = on ? Math.max(5, this.rotateSecondsDraft || 20) : 0;
     this.dealsDirty = true;
-    this.message.set('Tap Save to update the TV');
+    this.flashMessage('Tap Save to update the TV', 3500);
   }
 
   markRotateDirty(): void {
     this.dealsDirty = true;
-    this.message.set('Tap Save to update the TV');
+    this.flashMessage('Tap Save to update the TV', 3500);
   }
 
   /** Hard reload the TV page so a Pi/kiosk picks up a new deploy (same idea as house-display). */
@@ -193,7 +213,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.unlocked.set(true);
         this.pin = '';
         this.busy.set(false);
-        this.message.set('Unlocked');
+        this.flashMessage('Unlocked');
         this.tab = 'deals';
         this.reload();
       },
@@ -209,7 +229,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       next: () => {
         this.unlocked.set(false);
         this.closeComposer();
-        this.message.set('Locked');
+        this.flashMessage('Locked');
       },
     });
   }
@@ -328,12 +348,13 @@ export class ManageComponent implements OnInit, OnDestroy {
           this.busy.set(false);
           this.closeComposer();
           this.expandedDealId = '';
-          this.message.set('Posted — live on the TV');
+          this.flashMessage('Posted — live on the TV');
         },
         error: (err) => {
           this.busy.set(false);
-          this.message.set(
-            err?.message || err?.error?.error || 'Could not post deal'
+          this.flashMessage(
+            err?.message || err?.error?.error || 'Could not post deal',
+            8000
           );
         },
       });
@@ -396,7 +417,7 @@ export class ManageComponent implements OnInit, OnDestroy {
       m.id === item.id ? { ...m, active: true } : m
     );
     this.dealsDirty = true;
-    this.message.set('Tap Save to update the TV');
+    this.flashMessage('Tap Save to update the TV', 3500);
   }
 
   deactivate(item: DealMedia): void {
@@ -404,13 +425,13 @@ export class ManageComponent implements OnInit, OnDestroy {
       m.id === item.id ? { ...m, active: false } : m
     );
     this.dealsDirty = true;
-    this.message.set('Tap Save to update the TV');
+    this.flashMessage('Tap Save to update the TV', 3500);
   }
 
   discardDealChanges(): void {
     this.syncMediaDraft(this.shop().media || []);
     this.rotateSecondsDraft = this.shop().rotateSeconds ?? 0;
-    this.message.set('Changes discarded');
+    this.flashMessage('Changes discarded', 3500);
   }
 
   saveDeals(andReturn = false): void {
@@ -440,11 +461,11 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.syncEditDraft(shop.media || []);
         if (this.expandedDealId === item.id) this.expandedDealId = '';
         this.busy.set(false);
-        this.message.set('Deleted');
+        this.flashMessage('Deleted');
       },
       error: (err) => {
         this.busy.set(false);
-        this.message.set(err?.error?.error || 'Delete failed');
+        this.flashMessage(err?.error?.error || 'Delete failed', 8000);
       },
     });
   }
@@ -661,7 +682,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.expandedDealId = '';
         this.unlocked.set(true);
         this.busy.set(false);
-        this.message.set(okMessage);
+        this.flashMessage(okMessage);
         if (andReturn) {
           void this.router.navigate(['/', this.shopId]);
         }
@@ -670,9 +691,9 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.busy.set(false);
         if (err?.status === 401) {
           this.unlocked.set(false);
-          this.message.set('Enter PIN to continue');
+          this.flashMessage('Enter PIN to continue');
         } else {
-          this.message.set(err?.error?.error || 'Save failed');
+          this.flashMessage(err?.error?.error || 'Save failed', 8000);
         }
       },
     });
