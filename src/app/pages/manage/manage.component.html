@@ -49,52 +49,66 @@
     <div class="workspace" [attr.data-tab]="tab">
       @if (tab === 'deals') {
         <section class="deals-simple">
-          <div class="deals-top">
+          <div class="deals-toolbar">
             <button
               type="button"
               class="story-cta"
               (click)="openComposerPicker(picker)"
               [disabled]="busy()"
             >
-              <strong>Post a deal</strong>
-              <span>Choose a photo to put on the TV</span>
+              <strong>+ Post a deal</strong>
+              <span>Choose a photo for the TV</span>
             </button>
+
+            @if (mediaDraft.length) {
+              <div class="rotate-bar">
+                <label class="toggle">
+                  <input
+                    type="checkbox"
+                    name="dealsRotate"
+                    [ngModel]="rotateDealsOn"
+                    (ngModelChange)="setRotateDeals($event)"
+                    [disabled]="busy()"
+                  />
+                  Rotate live deals
+                </label>
+                @if (rotateDealsOn) {
+                  <label class="rotate-sec">
+                    <span>every</span>
+                    <input
+                      class="control"
+                      type="number"
+                      min="5"
+                      max="600"
+                      name="dealsRotateSec"
+                      [(ngModel)]="rotateSecondsDraft"
+                      (ngModelChange)="markRotateDirty()"
+                      [disabled]="busy()"
+                    />
+                    <span>sec</span>
+                  </label>
+                }
+              </div>
+            }
           </div>
+
+          @if (dealsDirty) {
+            <div class="save-banner">
+              <span>Unsaved changes</span>
+              <div class="save-banner-actions">
+                <button type="button" class="btn ghost sm" (click)="discardDealChanges()" [disabled]="busy()">
+                  Discard
+                </button>
+                <button type="button" class="btn primary sm" (click)="saveDeals(false)" [disabled]="busy()">
+                  Save to TV
+                </button>
+              </div>
+            </div>
+          }
 
           @if (!mediaDraft.length) {
             <div class="empty">No deals yet. Tap Post a deal.</div>
           } @else {
-            <div class="rotate-bar">
-              <label class="toggle">
-                <input
-                  type="checkbox"
-                  name="dealsRotate"
-                  [ngModel]="rotateDealsOn"
-                  (ngModelChange)="setRotateDeals($event)"
-                  [disabled]="busy()"
-                />
-                Rotate live deals
-              </label>
-              @if (rotateDealsOn) {
-                <label class="rotate-sec">
-                  <span>every</span>
-                  <input
-                    class="control"
-                    type="number"
-                    min="5"
-                    max="600"
-                    name="dealsRotateSec"
-                    [(ngModel)]="rotateSecondsDraft"
-                    (ngModelChange)="markRotateDirty()"
-                    [disabled]="busy()"
-                  />
-                  <span>sec</span>
-                </label>
-              }
-              <p class="hint">
-                Add deals to TV, optionally rotate, then tap Save.
-              </p>
-            </div>
             <div class="deal-list">
               @for (item of mediaDraft; track item.id) {
                 <article
@@ -205,21 +219,6 @@
                   </div>
                 </article>
               }
-            </div>
-            <div class="save-row deals-save" [class.dirty]="dealsDirty">
-              @if (dealsDirty) {
-                <button type="button" class="btn ghost wide" (click)="discardDealChanges()" [disabled]="busy()">
-                  Discard
-                </button>
-              }
-              <button
-                type="button"
-                class="btn primary wide"
-                (click)="saveDeals(false)"
-                [disabled]="busy() || !dealsDirty"
-              >
-                {{ dealsDirty ? 'Save to TV' : 'Saved' }}
-              </button>
             </div>
           }
         </section>

@@ -598,14 +598,17 @@ module.exports = async function handler(req, res) {
 
     if (action === 'media' && fileId) {
       if (req.method === 'GET' || req.method === 'HEAD') {
-        const shop = await getShop(shopId);
-        const decodedId = decodeURIComponent(fileId);
-        const target = (shop.media || []).find(
-          (m) => m.id === fileId || m.id === decodedId
-        );
-        if (!target) return sendJson(res, 404, { error: 'Media not found' });
+        let decodedId = fileId;
+        try {
+          decodedId = decodeURIComponent(fileId);
+        } catch {
+          return sendJson(res, 400, { error: 'Invalid file id' });
+        }
+        if (!decodedId || decodedId.includes('/') || decodedId.includes('\\') || decodedId.includes('..')) {
+          return sendJson(res, 400, { error: 'Invalid file id' });
+        }
+        const pathname = mediaPath(shopId, decodedId);
         if (req.method === 'HEAD') {
-          const pathname = target.pathname || mediaPath(shopId, target.id);
           const result = await get(pathname, { access: BLOB_ACCESS });
           if (!result || result.statusCode !== 200) {
             return sendJson(res, 404, { error: 'File not found' });
@@ -616,7 +619,7 @@ module.exports = async function handler(req, res) {
           res.end();
           return undefined;
         }
-        return streamPrivateBlob(res, target.pathname || mediaPath(shopId, target.id));
+        return streamPrivateBlob(res, pathname);
       }
       if (req.method !== 'DELETE') {
         res.setHeader('Allow', 'GET, HEAD, DELETE');

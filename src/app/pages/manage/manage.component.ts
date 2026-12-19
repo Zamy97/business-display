@@ -104,7 +104,8 @@ export class ManageComponent implements OnInit, OnDestroy {
   composerStartsAt = '';
   composerEndsAt = '';
   replaceDealId = '';
-  private thumbRetries = new Set<string>();
+  private thumbRetries = new Map<string, number>();
+  private localThumbUrls: Record<string, string> = {};
 
   ngOnInit(): void {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -118,6 +119,10 @@ export class ManageComponent implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
     if (this.statusTimer) window.clearInterval(this.statusTimer);
     this.revokePreview();
+    for (const url of Object.values(this.localThumbUrls)) {
+      URL.revokeObjectURL(url);
+    }
+    this.localThumbUrls = {};
   }
 
   setTab(next: ManageTab): void {
@@ -125,17 +130,21 @@ export class ManageComponent implements OnInit, OnDestroy {
   }
 
   thumbUrl(item: DealMedia): string {
-    return item.url || '';
+    return this.localThumbUrls[item.id] || item.url || '';
   }
 
   onThumbError(item: DealMedia, event: Event): void {
     const img = event.target as HTMLImageElement | null;
-    if (!img || !item?.id || this.thumbRetries.has(item.id)) return;
-    this.thumbRetries.add(item.id);
+    if (!img || !item?.id) return;
+    const tries = this.thumbRetries.get(item.id) || 0;
+    if (tries >= 2) return;
+    this.thumbRetries.set(item.id, tries + 1);
     const base = (item.url || '').split('?')[0];
     if (!base) return;
-    // One forced reload in case a hung upload left a bad cached response.
-    img.src = `${base}?retry=${Date.now()}`;
+    const delay = tries === 0 ? 500 : 1400;
+    window.setTimeout(() => {
+      img.src = `${base}?retry=${Date.now()}`;
+    }, delay);
   }
 
   get rotateDealsOn(): boolean {
@@ -292,18 +301,27 @@ export class ManageComponent implements OnInit, OnDestroy {
       this.message.set(range.error);
       return;
     }
+    const uploadedFile = this.composerFile;
+    const replacingId = this.replaceDealId;
     this.busy.set(true);
     this.message.set('Shrinking photo & posting…');
     this.shops
-      .uploadMedia(this.shopId, this.composerFile, {
+      .uploadMedia(this.shopId, uploadedFile, {
         caption: this.composerCaption,
         activate: true,
         startsAt: range.startsAt,
         endsAt: range.endsAt,
-        replaceId: this.replaceDealId || undefined,
+        replaceId: replacingId || undefined,
       })
       .subscribe({
         next: (shop) => {
+          const uploadedId = replacingId || shop.media?.[0]?.id;
+          if (uploadedId && uploadedFile) {
+            if (this.localThumbUrls[uploadedId]) {
+              URL.revokeObjectURL(this.localThumbUrls[uploadedId]);
+            }
+            this.localThumbUrls[uploadedId] = URL.createObjectURL(uploadedFile);
+          }
           this.shop.set(shop);
           this.syncMediaDraft(shop.media || []);
           this.syncEditDraft(shop.media || []);
