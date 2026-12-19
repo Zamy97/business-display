@@ -115,7 +115,7 @@
                   class="deal-row"
                   [class.active]="dealState(item) === 'live'"
                   [class.ended]="dealState(item) === 'ended'"
-                  [class.upcoming]="dealState(item) === 'upcoming'"
+                  [class.upcoming]="dealState(item) === 'upcoming' || dealState(item) === 'queued'"
                 >
                   <img
                     [src]="thumbUrl(item)"
@@ -127,7 +127,7 @@
                       <span
                         class="badge"
                         [class.live]="dealState(item) === 'live'"
-                        [class.upcoming]="dealState(item) === 'upcoming'"
+                        [class.upcoming]="dealState(item) === 'upcoming' || dealState(item) === 'queued'"
                         [class.ended]="dealState(item) === 'ended'"
                         [class.muted]="dealState(item) === 'off'"
                       >
@@ -135,7 +135,7 @@
                       </span>
                     </div>
                     <div class="deal-actions">
-                      @if (dealState(item) === 'live' || dealState(item) === 'upcoming') {
+                      @if (dealState(item) === 'live' || dealState(item) === 'queued' || dealState(item) === 'upcoming') {
                         <button type="button" class="btn ghost sm" (click)="deactivate(item)" [disabled]="busy()">
                           Take off
                         </button>

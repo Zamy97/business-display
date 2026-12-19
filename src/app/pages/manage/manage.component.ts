@@ -15,7 +15,7 @@ import { ShopService } from '../../core/services/shop.service';
 
 type ManageTab = 'deals' | 'settings';
 type SchedulePreset = 'now' | 'today' | 'weekend' | 'custom';
-type DealDisplayState = 'live' | 'upcoming' | 'ended' | 'off';
+type DealDisplayState = 'live' | 'queued' | 'upcoming' | 'ended' | 'off';
 
 function toLocalInput(iso?: string): string {
   if (!iso) return '';
@@ -340,7 +340,21 @@ export class ManageComponent implements OnInit, OnDestroy {
   }
 
   liveDealCount(): number {
-    return this.mediaDraft.filter((m) => this.dealState(m) === 'live').length;
+    return this.mediaDraft.filter((m) => this.isLiveScheduled(m)).length;
+  }
+
+  private isLiveScheduled(item: DealMedia): boolean {
+    if (!item.active) return false;
+    const now = this.nowMs();
+    if (item.endsAt) {
+      const end = Date.parse(item.endsAt);
+      if (!Number.isNaN(end) && now > end) return false;
+    }
+    if (item.startsAt) {
+      const start = Date.parse(item.startsAt);
+      if (!Number.isNaN(start) && now < start) return false;
+    }
+    return true;
   }
 
   dealState(item: DealMedia): DealDisplayState {
@@ -354,6 +368,10 @@ export class ManageComponent implements OnInit, OnDestroy {
       const start = Date.parse(item.startsAt);
       if (!Number.isNaN(start) && now < start) return 'upcoming';
     }
+    if (!this.rotateDealsOn) {
+      const firstLive = this.mediaDraft.find((m) => this.isLiveScheduled(m));
+      if (firstLive && firstLive.id !== item.id) return 'queued';
+    }
     return 'live';
   }
 
@@ -361,6 +379,8 @@ export class ManageComponent implements OnInit, OnDestroy {
     switch (this.dealState(item)) {
       case 'live':
         return 'On TV';
+      case 'queued':
+        return 'Queued · Rotate off';
       case 'upcoming':
         return 'Scheduled';
       case 'ended':
