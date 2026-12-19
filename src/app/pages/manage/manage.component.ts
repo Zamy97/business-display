@@ -620,6 +620,7 @@ export class ManageComponent implements OnInit, OnDestroy {
         this.rotateSecondsDraft = shop.rotateSeconds ?? 0;
         this.syncMediaDraft(shop.media || []);
         this.syncEditDraft(shop.media || []);
+        this.expandedDealId = '';
         this.unlocked.set(true);
         this.busy.set(false);
         this.message.set(okMessage);
