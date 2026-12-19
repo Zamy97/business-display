@@ -119,7 +119,6 @@
                       >
                         {{ dealStatusLabel(item) }}
                       </span>
-                      <p class="deal-caption">{{ item.caption || 'No caption' }}</p>
                     </div>
                     <div class="deal-actions">
                       @if (item.active) {
@@ -145,17 +144,6 @@
                         >
                           Change photo
                         </button>
-                        <label class="field">
-                          <span class="label">Caption</span>
-                          <input
-                            class="control"
-                            type="text"
-                            [name]="'caption-' + item.id"
-                            [(ngModel)]="editDraft[item.id].caption"
-                            maxlength="120"
-                            placeholder="Optional"
-                          />
-                        </label>
                         <div class="chip-row" role="group" aria-label="Schedule">
                           <button
                             type="button"
@@ -483,17 +471,6 @@
         }
       </div>
       <div class="composer-sheet">
-        <label class="field">
-          <span class="label">Caption</span>
-          <input
-            class="control"
-            type="text"
-            name="composerCaption"
-            [(ngModel)]="composerCaption"
-            maxlength="120"
-            placeholder="Add a caption (optional)"
-          />
-        </label>
         <p class="label">When?</p>
         <div class="chip-row" role="group" aria-label="When to show">
           <button
