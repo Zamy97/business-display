@@ -461,9 +461,7 @@
       <div class="composer-top">
         <button type="button" class="btn ghost sm" (click)="closeComposer()" [disabled]="busy()">Cancel</button>
         <strong>{{ replaceDealId ? 'Update deal' : 'New deal' }}</strong>
-        <button type="button" class="btn primary sm" (click)="shareToTv()" [disabled]="busy() || !composerFile">
-          Share
-        </button>
+        <span aria-hidden="true"></span>
       </div>
       <div class="composer-stage">
         @if (composerPreview) {
@@ -471,48 +469,52 @@
         }
       </div>
       <div class="composer-sheet">
-        <p class="label">When?</p>
-        <div class="chip-row" role="group" aria-label="When to show">
-          <button
-            type="button"
-            class="chip"
-            [class.active]="composerPreset === 'now'"
-            (click)="setComposerPreset('now')"
-          >
-            Now
-          </button>
-          <button
-            type="button"
-            class="chip"
-            [class.active]="composerPreset === 'today'"
-            (click)="setComposerPreset('today')"
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            class="chip"
-            [class.active]="composerPreset === 'custom'"
-            (click)="setComposerPreset('custom')"
-          >
-            Custom
+        <div class="composer-sheet-inner">
+          <div class="composer-when">
+            <p class="label">When?</p>
+            <div class="chip-row composer-chips" role="group" aria-label="When to show">
+              <button
+                type="button"
+                class="chip"
+                [class.active]="composerPreset === 'now'"
+                (click)="setComposerPreset('now')"
+              >
+                Now
+              </button>
+              <button
+                type="button"
+                class="chip"
+                [class.active]="composerPreset === 'today'"
+                (click)="setComposerPreset('today')"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                class="chip"
+                [class.active]="composerPreset === 'custom'"
+                (click)="setComposerPreset('custom')"
+              >
+                Custom
+              </button>
+            </div>
+          </div>
+          @if (composerPreset === 'custom') {
+            <div class="timing-grid">
+              <label class="field">
+                <span class="label">From</span>
+                <input class="control" type="datetime-local" name="composerStart" [(ngModel)]="composerStartsAt" />
+              </label>
+              <label class="field">
+                <span class="label">Until</span>
+                <input class="control" type="datetime-local" name="composerEnd" [(ngModel)]="composerEndsAt" />
+              </label>
+            </div>
+          }
+          <button type="button" class="btn primary wide composer-submit" (click)="shareToTv()" [disabled]="busy() || !composerFile">
+            {{ busy() ? 'Posting…' : replaceDealId ? 'Update on TV' : 'Share to TV' }}
           </button>
         </div>
-        @if (composerPreset === 'custom') {
-          <div class="timing-grid">
-            <label class="field">
-              <span class="label">From</span>
-              <input class="control" type="datetime-local" name="composerStart" [(ngModel)]="composerStartsAt" />
-            </label>
-            <label class="field">
-              <span class="label">Until</span>
-              <input class="control" type="datetime-local" name="composerEnd" [(ngModel)]="composerEndsAt" />
-            </label>
-          </div>
-        }
-        <button type="button" class="btn primary wide" (click)="shareToTv()" [disabled]="busy() || !composerFile">
-          {{ busy() ? 'Posting…' : replaceDealId ? 'Update on TV' : 'Share to TV' }}
-        </button>
       </div>
     </div>
   }

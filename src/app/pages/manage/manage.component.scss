@@ -706,10 +706,48 @@ select.control {
 }
 
 .composer-sheet {
-  padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(255, 247, 232, 0.1);
-  max-height: 48dvh;
+  background: rgba(18, 13, 10, 0.96);
+  max-height: 52dvh;
   overflow: auto;
+}
+
+.composer-sheet-inner {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.composer-when {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.composer-when .label {
+  margin: 0;
+}
+
+.composer-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.composer-chips .chip {
+  min-height: 44px;
+  font-size: 0.92rem;
+  border-radius: 12px;
+}
+
+.composer-submit {
+  min-height: 52px;
+  font-size: 1rem;
+  border-radius: 14px;
 }
 
 @media (min-width: 640px) {
