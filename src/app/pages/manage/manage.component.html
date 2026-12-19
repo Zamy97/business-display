@@ -121,11 +121,11 @@
                       </span>
                     </div>
                     <div class="deal-actions">
-                      @if (item.active) {
+                      @if (dealState(item) === 'live' || dealState(item) === 'upcoming') {
                         <button type="button" class="btn ghost sm" (click)="deactivate(item)" [disabled]="busy()">
                           Take off
                         </button>
-                      } @else {
+                      } @else if (dealState(item) === 'off') {
                         <button type="button" class="btn primary sm" (click)="activate(item)" [disabled]="busy()">
                           Add to TV
                         </button>
