@@ -26,8 +26,13 @@ function isLiveNow(item: DealMedia, nowMs: number): boolean {
         }
       } @else {
         <div class="empty">
+          @if (defaultLogoUrl) {
+            <img class="default-logo" [src]="defaultLogoUrl" [alt]="shopName || 'Shop logo'" />
+          }
           <div class="brand">{{ shopName || 'Business Display' }}</div>
-          <p>Upload today’s deal from the manage page.</p>
+          @if (tagline) {
+            <p class="tagline">{{ tagline }}</p>
+          }
         </div>
       }
     </section>
@@ -37,7 +42,13 @@ function isLiveNow(item: DealMedia, nowMs: number): boolean {
 export class PromoComponent implements OnChanges, OnDestroy {
   @Input() media: DealMedia[] = [];
   @Input() rotateSeconds = 0;
+  @Input() shopId = '';
   @Input() shopName = '';
+  @Input() tagline = '';
+
+  get defaultLogoUrl(): string {
+    return this.shopId === 'sunspire' ? '/brand/sunspire-logo.png' : '';
+  }
 
   current: DealMedia | null = null;
   private index = 0;

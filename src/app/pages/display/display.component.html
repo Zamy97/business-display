@@ -45,7 +45,9 @@
       <app-promo
         [media]="shop().media"
         [rotateSeconds]="shop().rotateSeconds"
+        [shopId]="shopId()"
         [shopName]="shop().name"
+        [tagline]="shop().tagline || ''"
       />
     </div>
   </div>
